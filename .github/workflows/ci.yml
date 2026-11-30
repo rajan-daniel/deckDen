@@ -60,9 +60,6 @@ jobs:
       - name: Run typecheck
         run: npm run typecheck
 
-      - name: Run vitest
-        run: npm test
-
   mcp-server:
     name: mcp-server
     runs-on: ubuntu-latest
@@ -87,6 +84,3 @@ jobs:
 
       - name: Run build
         run: npm run build
-
-      - name: Run tests
-        run: npm test

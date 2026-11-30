@@ -21,7 +21,6 @@ DeckDen is a deck-tracking app built for trading card game players who don't jus
 * Render
 * Vercel
 * pytest
-* Vitest + React Testing Library
 
 ---
 
@@ -273,9 +272,8 @@ What started as a basic deck CRUD app grew into a complete account system with r
 
 * Sweep expired, unused passkey challenges. They're single-use and short-lived, but abandoned prompts leave rows behind.
 * Store each passkey's transport hints so browsers show the right device prompt instead of a generic one.
-* Switch the older WebAuthn endpoints from `async def` to `def`: they make blocking database calls, which stalls the event loop.
 * Config hardening: fail loudly when `DATABASE_URL` is missing instead of falling back to a hardcoded default, document every environment variable in an `.env.example`, and publish the local Postgres port on `localhost` only.
-* `fetchCurrentUser` swallows failures, so a sign-in can resolve without a session being established. It's left as is for now to keep the passkey refactor behavior-neutral, and it's pinned down by a test.
+* `fetchCurrentUser` swallows failures, so a sign-in can resolve without a session being established. It's left as is for now to keep the passkey refactor behavior-neutral.
 * A browser-level end-to-end test using a virtual authenticator, to automate the one path the unit tests deliberately don't cover.
 * Backfill tests for public profile listing and Union Arena search.
 
@@ -284,7 +282,6 @@ What started as a basic deck CRUD app grew into a complete account system with r
 * Pokémon is still paused. The backend and database have since moved to paid Render plans, so measure live search latency before switching it back on.
 * Mention access tokens in the Privacy Policy.
 * Rate limit the endpoints that access tokens can reach. The backend has none yet, so an assistant stuck in a loop could send it a lot of requests.
-* Upgrade Vitest in the frontend and `mcp-server` together. `npm audit` reports two moderate advisories in Vitest 4.1.11, in dev tooling only (the production dependencies are clean). The fix is a patch release outside the exact version pin, so it goes in with the upgrade.
 
 ---
 
