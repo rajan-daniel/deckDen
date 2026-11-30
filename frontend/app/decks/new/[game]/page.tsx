@@ -3,16 +3,14 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch, ApiError } from "@/lib/api";
-import { ProtectedRoute } from "@/app/components/protected-route";
-import { SLUG_TO_GAME } from "@/lib/games";
+import { apiFetch, errorMessage } from "@/lib/api";
 import { PLAY_STYLES } from "@/lib/deck-options";
+import { getGameBySlug } from "@/lib/games";
+import { ProtectedRoute } from "@/app/components/protected-route";
 
 function NewDeckForm() {
-  const params = useParams();
-  const slug = params.game as string;
-  const gameName = SLUG_TO_GAME[slug];
-
+  const { game: slug } = useParams();
+  const game = getGameBySlug(String(slug));
   const { token } = useAuth();
   const router = useRouter();
 
@@ -21,49 +19,34 @@ function NewDeckForm() {
   const [description, setDescription] = useState("");
   const [isPublic, setIsPublic] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  // Invalid slug (someone typed a bad URL directly) — bail out early
-  if (!gameName) {
-    return (
-      <div className="text-center mt-16 text-red-400">
-        Unknown game. Go back and pick again.
-      </div>
-    );
+  if (!game) {
+    return <div className="mt-16 text-center text-red-400">Unknown game. Go back and pick again.</div>;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setIsSubmitting(true);
-
+    setIsSaving(true);
     try {
       const deck = await apiFetch<{ id: number }>("/decks", {
         method: "POST",
         token,
-        body: {
-          name,
-          game: gameName,
-          play_style: playStyle || null,
-          description,
-          is_public: isPublic,
-        },
+        body: { name, game: game?.name, play_style: playStyle || null, description, is_public: isPublic },
       });
       router.push(`/decks/${deck.id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Something went wrong.");
-    } finally {
-      setIsSubmitting(false);
+      setError(errorMessage(err, "Something went wrong."));
+      setIsSaving(false);
     }
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md card-surface p-8">
-        <h1 className="text-2xl font-semibold mb-1">New {gameName} deck</h1>
-        <p className="text-neutral-400 text-sm mb-6">
-          Fill in the details to get started.
-        </p>
+    <div className="flex flex-1 items-center justify-center px-4 py-16">
+      <div className="card-surface w-full max-w-md p-8">
+        <h1 className="mb-1 text-2xl font-semibold">New {game.name} deck</h1>
+        <p className="mb-6 text-sm text-neutral-400">Fill in the details to get started.</p>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
@@ -75,11 +58,7 @@ function NewDeckForm() {
             className="input-field"
           />
 
-          <select
-            value={playStyle}
-            onChange={(e) => setPlayStyle(e.target.value)}
-            className="input-field"
-          >
+          <select value={playStyle} onChange={(e) => setPlayStyle(e.target.value)} className="input-field">
             <option value="">Play style (optional)</option>
             {PLAY_STYLES.map((style) => (
               <option key={style} value={style}>
@@ -106,14 +85,10 @@ function NewDeckForm() {
             Make this deck public
           </label>
 
-          {error && <p className="text-red-400 text-sm">{error}</p>}
+          {error && <p className="text-sm text-red-400">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary py-2.5 mt-1"
-          >
-            {isSubmitting ? "Creating..." : "Create deck"}
+          <button type="submit" disabled={isSaving} className="btn-primary mt-1 py-2.5">
+            {isSaving ? "Creating..." : "Create deck"}
           </button>
         </form>
       </div>
@@ -121,7 +96,7 @@ function NewDeckForm() {
   );
 }
 
-export default function NewDeckFormPage() {
+export default function NewDeckPage() {
   return (
     <ProtectedRoute>
       <NewDeckForm />

@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-// The fields a deck and a deck summary have in common.
-const DeckBaseSchema = z.object({
+const DeckFields = z.object({
   id: z.int(),
   name: z.string(),
   game: z.string(),
@@ -11,7 +10,7 @@ const DeckBaseSchema = z.object({
   is_public: z.boolean(),
 });
 
-export const DeckSummarySchema = DeckBaseSchema.extend({
+export const DeckSummarySchema = DeckFields.extend({
   card_count: z.int(),
 });
 
@@ -23,8 +22,6 @@ export const DeckCardSchema = z.object({
   notes: z.string().nullable(),
 });
 
-export const DeckSchema = DeckBaseSchema.extend({
+export const DeckSchema = DeckFields.extend({
   cards: z.array(DeckCardSchema),
 });
-
-export type DeckSummarySchema = z.infer<typeof DeckSummarySchema>;

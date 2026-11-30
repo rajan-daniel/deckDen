@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { ApiError } from "@/lib/api";
+import { errorMessage } from "@/lib/api";
 
 export default function SignupPage() {
   const { signup } = useAuth();
@@ -25,11 +25,7 @@ export default function SignupPage() {
       await signup(username, email, password);
       router.push("/");
     } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(errorMessage(err, "Something went wrong. Please try again."));
     } finally {
       setIsSubmitting(false);
     }

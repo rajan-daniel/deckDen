@@ -3,105 +3,68 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch, ApiError } from "@/lib/api";
-import { ProtectedRoute } from "@/app/components/protected-route";
-import { Loading } from "@/app/components/loading";
+import { apiFetch, errorMessage } from "@/lib/api";
 import { PLAY_STYLES } from "@/lib/deck-options";
-import { GAMES } from "@/lib/games";
-
-type Game = "Union Arena" | "Yu-Gi-Oh!" | "Pokemon";
+import { Loading } from "@/app/components/loading";
+import { ProtectedRoute } from "@/app/components/protected-route";
 
 type Deck = {
-  id: number;
   name: string;
-  game: Game;
-  format: string | null;
   play_style: string | null;
   description: string | null;
   is_public: boolean;
-  owner_id: number;
 };
 
 function EditDeckForm() {
-  const params = useParams();
-  const deckId = params.deck_id;
-  const { token, user } = useAuth();
+  const { deck_id: deckId } = useParams();
+  const { token } = useAuth();
   const router = useRouter();
 
-  const [deck, setDeck] = useState<Deck | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
   const [name, setName] = useState("");
-  const [game, setGame] = useState<Game>("Yu-Gi-Oh!");
   const [playStyle, setPlayStyle] = useState("");
   const [description, setDescription] = useState("");
   const [isPublic, setIsPublic] = useState(true);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    async function loadDeck() {
-      try {
-        const data = await apiFetch<Deck>(`/me/decks/${deckId}`, { token });
-        setDeck(data);
-        setName(data.name);
-        setGame(data.game);
-        setPlayStyle(data.play_style ?? "");
-        setDescription(data.description ?? "");
-        setIsPublic(data.is_public);
-      } catch (err) {
-        setLoadError(err instanceof ApiError ? err.message : "Deck not found");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    loadDeck();
+    apiFetch<Deck>(`/me/decks/${deckId}`, { token })
+      .then((deck) => {
+        setName(deck.name);
+        setPlayStyle(deck.play_style ?? "");
+        setDescription(deck.description ?? "");
+        setIsPublic(deck.is_public);
+      })
+      .catch((err) => setLoadError(errorMessage(err, "Deck not found")))
+      .finally(() => setIsLoading(false));
   }, [deckId, token]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitError(null);
-    setIsSubmitting(true);
-
+    setError(null);
+    setIsSaving(true);
     try {
       await apiFetch(`/decks/${deckId}`, {
         method: "PUT",
         token,
-        body: { name, game, play_style: playStyle || null, description, is_public: isPublic },
+        body: { name, play_style: playStyle || null, description, is_public: isPublic },
       });
       router.push(`/decks/${deckId}`);
     } catch (err) {
-      setSubmitError(err instanceof ApiError ? err.message : "Failed to update deck");
-    } finally {
-      setIsSubmitting(false);
+      setError(errorMessage(err, "Failed to update deck"));
+      setIsSaving(false);
     }
   }
 
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (loadError || !deck) {
-    return <div className="text-center mt-16 text-red-400">{loadError ?? "Deck not found"}</div>;
-  }
-
-  // Not the owner? Bounce them back to the deck's read-only view.
-  if (user?.id !== deck.owner_id) {
-    router.push(`/decks/${deckId}`);
-    return null;
-  }
-
-  // Enabled games only, plus the deck's current game if it has been paused, so
-  // an existing deck still shows its own game and can be edited without
-  // silently switching it.
-  const gameOptions: string[] = GAMES.map((g) => g.name);
-  if (!gameOptions.includes(game)) gameOptions.push(game);
+  if (isLoading) return <Loading />;
+  if (loadError) return <div className="mt-16 text-center text-red-400">{loadError}</div>;
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md card-surface p-8">
-        <h1 className="text-2xl font-semibold mb-6">Edit deck</h1>
+    <div className="flex flex-1 items-center justify-center px-4 py-16">
+      <div className="card-surface w-full max-w-md p-8">
+        <h1 className="mb-6 text-2xl font-semibold">Edit deck</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="text"
@@ -112,23 +75,7 @@ function EditDeckForm() {
             className="input-field"
           />
 
-          <select
-            value={game}
-            onChange={(e) => setGame(e.target.value as Game)}
-            className="input-field"
-          >
-            {gameOptions.map((gameName) => (
-              <option key={gameName} value={gameName}>
-                {gameName}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={playStyle}
-            onChange={(e) => setPlayStyle(e.target.value)}
-            className="input-field"
-          >
+          <select value={playStyle} onChange={(e) => setPlayStyle(e.target.value)} className="input-field">
             <option value="">Play style (optional)</option>
             {PLAY_STYLES.map((style) => (
               <option key={style} value={style}>
@@ -155,14 +102,10 @@ function EditDeckForm() {
             Make this deck public
           </label>
 
-          {submitError && <p className="text-red-400 text-sm">{submitError}</p>}
+          {error && <p className="text-sm text-red-400">{error}</p>}
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary py-2.5 mt-1"
-          >
-            {isSubmitting ? "Saving..." : "Save changes"}
+          <button type="submit" disabled={isSaving} className="btn-primary mt-1 py-2.5">
+            {isSaving ? "Saving..." : "Save changes"}
           </button>
         </form>
       </div>

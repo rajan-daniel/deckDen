@@ -24,9 +24,9 @@ class Deck(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
 
-    game = Column(String, nullable=False)  # "Union Arena", "Yu-Gi-Oh!", "Pokemon"
-    format = Column(String, nullable=True)  # optional for now
-    play_style = Column(String, nullable=True)  # optional deck vibe/purpose tag
+    game = Column(String, nullable=False)
+    format = Column(String, nullable=True)
+    play_style = Column(String, nullable=True)
 
     description = Column(String, nullable=True)
     is_public = Column(Boolean, default=True, nullable=False)
@@ -84,21 +84,19 @@ class WebAuthnChallenge(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     challenge = Column(String, nullable=False)
-    purpose = Column(String, nullable=False)  # "registration" or "login"
+    purpose = Column(String, nullable=False)
     expires_at = Column(TZDateTime, nullable=False)
     used_at = Column(TZDateTime, nullable=True)
     created_at = Column(TZDateTime, server_default=func.now())
 
 class PersonalAccessToken(Base):
-    """A long-lived, read-only credential a user hands to an AI assistant.
-    Only the SHA-256 hash is stored; the token itself is shown once, at creation."""
     __tablename__ = "personal_access_tokens"
 
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    name = Column(String, nullable=False)  # label such as "Claude Desktop"
+    name = Column(String, nullable=False)
     token_hash = Column(String, unique=True, index=True, nullable=False)
-    token_prefix = Column(String, nullable=False)  # first few characters, display only
+    token_prefix = Column(String, nullable=False)
     scope = Column(String, nullable=False, default="read")
     created_at = Column(TZDateTime, server_default=func.now())
     last_used_at = Column(TZDateTime, nullable=True)

@@ -9,7 +9,6 @@ export function Footer() {
       <div className="mx-auto grid w-full max-w-7xl grid-cols-2 gap-10 px-6 py-14 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
         <div className="col-span-2 lg:col-span-1">
           <Link href="/" className="flex w-fit items-center gap-2.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.svg" alt="" className="h-8 w-8" />
             <span className="font-display-xl text-[1.05rem] uppercase tracking-[0.08em] text-white">
               DeckDen

@@ -35,7 +35,7 @@ The assistant gets a short error message it can pass on to you. It never contain
 - **Deck not found.** The id doesn't exist, or it isn't yours.
 - **Couldn't reach DeckDen**, or DeckDen is slow or having trouble. Try again shortly.
 - **A bad `deck_id`** (for example `"abc"`, `-4` or `3.5`) is rejected before anything is sent to DeckDen.
-- **Anything unexpected** becomes a generic "something went wrong" message. The details go to the server's log (stderr), with anything that looks like a token removed.
+- **Anything unexpected** becomes a generic "couldn't read from DeckDen" message.
 
 ## Setup
 
@@ -123,27 +123,20 @@ When you're done, disconnect the Inspector and click **Disconnect** on that toke
 ```bash
 npm run typecheck   # types only
 npm run build       # compile src/ to dist/
-npm test            # build, then run the tests
 ```
-
-`npm test` builds first (through `pretest`), because one of the tests starts the built server (`dist/index.js`) as a real process and checks that it lists exactly the two tools. If the build is missing, that test fails with a message saying so instead of being skipped.
 
 The code is small:
 
-- `src/config.ts` reads and checks the two environment variables.
+- `src/index.ts` checks the two environment variables, calls the DeckDen API, and registers the two tools.
 - `src/schemas.ts` lists the fields the assistant is allowed to see. Everything else is dropped.
-- `src/client.ts` calls the DeckDen API and turns every failure into an `ApiError` with a fixed, safe message.
-- `src/tools.ts` holds the tool inputs and handlers. A handler is given the client, so tests can pass a fake one and need no network or token.
-- `src/server.ts` registers the two tools. `src/index.ts` only reads the config, builds the client and starts serving.
 
 Rules to keep:
 
 - **Nothing may write to stdout** except the protocol, because the assistant reads stdout as protocol messages. A stray `console.log` breaks the connection. Use `console.error`, which goes to stderr.
-- **Never log or return a whole error object.** It can carry request details, and the token is in those. Log only the error's name and message, as `src/tools.ts` does.
+- **Never log or return a whole error object.** It can carry request details, and the token is in those. Return only a short, fixed message.
 - **A failure inside a tool must become an error result, never a crash.** The SDK sends the message of anything a handler throws straight to the assistant, so a handler catches its own errors.
-- Imports of our own files need the `.js` extension (for example `./client.js`), even though the source is `.ts`.
+- Imports of our own files need the `.js` extension (for example `./schemas.js`), even though the source is `.ts`.
 - Give each tool an `inputSchema` written with zod, and keep it as strict as the real data (a deck id is a whole number above 0).
-- Use made-up tokens in tests, never a real `dd_pat_` token.
 
 ## Not included yet
 

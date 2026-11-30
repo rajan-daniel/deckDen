@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Icon } from "./icons";
 
-// Copies the current page's address, so a player can share their profile.
 export function CopyLinkButton({ label = "Copy profile link" }: { label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -13,8 +12,6 @@ export function CopyLinkButton({ label = "Copy profile link" }: { label?: string
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard access can be blocked (insecure context, denied permission).
-      // Nothing useful to show, so leave the button as it was.
     }
   }
 

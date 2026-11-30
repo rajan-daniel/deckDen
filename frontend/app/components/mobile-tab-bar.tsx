@@ -7,8 +7,6 @@ import { Icon, type IconName } from "./icons";
 
 type Tab = { href: string; label: string; icon: IconName; active: boolean };
 
-// A thumb-reach bar for phones. The top nav hides its links below the md
-// breakpoint, so this is how small screens get around.
 export function MobileTabBar() {
   const { user, isLoading } = useAuth();
   const pathname = usePathname();
