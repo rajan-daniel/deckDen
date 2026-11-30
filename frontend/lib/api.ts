@@ -8,6 +8,7 @@ type ApiOptions = {
 
 export class ApiError extends Error {
   status: number;
+
   constructor(status: number, message: string) {
     super(message);
     this.status = status;
@@ -15,10 +16,7 @@ export class ApiError extends Error {
 }
 
 export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (options.token) {
     headers["Authorization"] = `Bearer ${options.token}`;
   }
@@ -30,18 +28,14 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
   });
 
   if (!res.ok) {
-    let detail = "Something went wrong";
-    try {
-      const errorData = await res.json();
-      detail = errorData.detail ?? detail;
-    } catch {
-    }
-    throw new ApiError(res.status, detail);
-  }
-
-  if (res.status === 204) {
-    return undefined as T;
+    const data = await res.json().catch(() => ({}));
+    const message = typeof data.detail === "string" ? data.detail : "Something went wrong";
+    throw new ApiError(res.status, message);
   }
 
   return res.json();
+}
+
+export function errorMessage(err: unknown, fallback: string) {
+  return err instanceof ApiError ? err.message : fallback;
 }

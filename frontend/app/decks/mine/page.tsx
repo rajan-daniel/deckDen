@@ -1,43 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch, ApiError } from "@/lib/api";
-import { ProtectedRoute } from "@/app/components/protected-route";
+import { apiFetch, errorMessage } from "@/lib/api";
+import type { DeckSummary } from "@/app/components/deck-card";
+import { DeckGrid } from "@/app/components/deck-grid";
 import { Loading } from "@/app/components/loading";
-import { DeckCard, DeckSummary } from "@/app/components/deck-card";
 import { PageBanner } from "@/app/components/page-banner";
+import { ProtectedRoute } from "@/app/components/protected-route";
 
-function MyDecksList() {
+function MyDecks() {
   const { token } = useAuth();
   const [decks, setDecks] = useState<DeckSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    async function loadDecks() {
-      try {
-        const data = await apiFetch<DeckSummary[]>("/me/decks", { token });
-        setDecks(data);
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Failed to load decks");
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    loadDecks();
+    apiFetch<DeckSummary[]>("/me/decks", { token })
+      .then(setDecks)
+      .catch((err) => setError(errorMessage(err, "Failed to load decks")))
+      .finally(() => setIsLoading(false));
   }, [token]);
 
   return (
     <>
-      <PageBanner
-        tag="010101_MINE"
-        title="My Decks"
-        subtitle="Every deck you've built, across every game."
-      >
-        <Link href="/decks/new" className="btn-primary py-2.5 px-5">
+      <PageBanner tag="010101_MINE" title="My Decks" subtitle="Every deck you've built, across every game.">
+        <Link href="/decks/new" className="btn-primary px-5 py-2.5">
           + New deck
         </Link>
       </PageBanner>
@@ -46,21 +35,17 @@ function MyDecksList() {
         {isLoading ? (
           <Loading />
         ) : error ? (
-          <div className="text-center mt-8 text-red-400">{error}</div>
+          <p className="mt-8 text-center text-red-400">{error}</p>
         ) : decks.length === 0 ? (
-          <p className="text-neutral-400 text-sm">
+          <p className="text-sm text-neutral-400">
             You haven&apos;t created any decks yet.{" "}
-            <Link href="/decks/new" className="text-brand-hi font-medium hover:underline">
+            <Link href="/decks/new" className="font-medium text-brand-hi hover:underline">
               Create your first one
             </Link>
             .
           </p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-            {decks.map((deck, i) => (
-              <DeckCard key={deck.id} deck={deck} index={i} />
-            ))}
-          </div>
+          <DeckGrid decks={decks} />
         )}
       </div>
     </>
@@ -70,7 +55,7 @@ function MyDecksList() {
 export default function MyDecksPage() {
   return (
     <ProtectedRoute>
-      <MyDecksList />
+      <MyDecks />
     </ProtectedRoute>
   );
 }

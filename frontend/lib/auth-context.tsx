@@ -19,27 +19,17 @@ type AuthContextType = {
   logout: () => void;
 };
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const storedToken = localStorage.getItem("token");
-    if (storedToken) {
-      setToken(storedToken);
-      fetchCurrentUser(storedToken);
-    } else {
-      setIsLoading(false);
-    }
-  }, []);
-
-  async function fetchCurrentUser(currentToken: string) {
+  async function loadUser(savedToken: string) {
     try {
-      const currentUser = await apiFetch<User>("/me", { token: currentToken });
-      setUser(currentUser);
+      setUser(await apiFetch<User>("/me", { token: savedToken }));
+      setToken(savedToken);
     } catch {
       localStorage.removeItem("token");
       setToken(null);
@@ -49,26 +39,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  useEffect(() => {
+    const savedToken = localStorage.getItem("token");
+    if (savedToken) {
+      loadUser(savedToken);
+    } else {
+      setIsLoading(false);
+    }
+  }, []);
+
   async function loginWithToken(newToken: string) {
     localStorage.setItem("token", newToken);
-    setToken(newToken);
-    await fetchCurrentUser(newToken);
+    await loadUser(newToken);
   }
 
   async function login(email: string, password: string) {
-    const result = await apiFetch<{ access_token: string; token_type: string }>("/login", {
+    const result = await apiFetch<{ access_token: string }>("/login", {
       method: "POST",
       body: { email, password },
     });
-
     await loginWithToken(result.access_token);
   }
 
   async function signup(username: string, email: string, password: string) {
-    await apiFetch<User>("/signup", {
-      method: "POST",
-      body: { username, email, password },
-    });
+    await apiFetch("/signup", { method: "POST", body: { username, email, password } });
     await login(email, password);
   }
 
@@ -87,8 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
   }
   return context;
 }

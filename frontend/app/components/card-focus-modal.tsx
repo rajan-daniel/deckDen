@@ -3,11 +3,12 @@
 import { useEffect } from "react";
 import { cardAspect } from "@/lib/games";
 import { CardImage } from "./card-image";
+import { Icon } from "./icons";
 
 export type FocusedCard = {
   name: string;
   imageUrl: string | null;
-  game?: string;
+  game: string;
 };
 
 type Props = {
@@ -15,65 +16,42 @@ type Props = {
   onClose: () => void;
 };
 
-const FOCUS_HEIGHT: Record<string, string> = {
-  "Yu-Gi-Oh!": "64vh",
-};
-const DEFAULT_FOCUS_HEIGHT = "74vh";
-
 export function CardFocusModal({ card, onClose }: Props) {
   useEffect(() => {
-    if (!card) return;
-
-    function handleKeyDown(e: KeyboardEvent) {
+    function closeOnEscape(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [card, onClose]);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
 
   if (!card) return null;
 
-  const focusHeight = (card.game && FOCUS_HEIGHT[card.game]) ?? DEFAULT_FOCUS_HEIGHT;
-
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-6 animate-fade-in-up"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 backdrop-blur-sm"
       onClick={onClose}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-neutral-800 shadow-md hover:bg-white"
+        className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-neutral-800 shadow-md hover:bg-white"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4">
-          <path
-            fillRule="evenodd"
-            d="M4.22 4.22a.75.75 0 011.06 0L10 8.94l4.72-4.72a.75.75 0 111.06 1.06L11.06 10l4.72 4.72a.75.75 0 11-1.06 1.06L10 11.06l-4.72 4.72a.75.75 0 01-1.06-1.06L8.94 10 4.22 5.28a.75.75 0 010-1.06z"
-            clipRule="evenodd"
-          />
-        </svg>
+        <Icon name="x" className="h-4 w-4" strokeWidth={2.5} />
       </button>
 
-      <div
-        className="modal-pop flex flex-col items-center gap-4 max-w-[90vw] max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {card.imageUrl ? (
-          <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-2.5 shadow-2xl shadow-black/60 max-w-[90vw] max-h-[85vh]">
-            <CardImage
-              src={card.imageUrl}
-              alt={card.name}
-              aspect={cardAspect(card.game)}
-              priority
-              className="max-h-[80vh] max-w-[85vw] rounded-lg"
-              style={{ height: focusHeight }}
-              imgClassName="object-contain"
-            />
-          </div>
-        ) : (
-          <div className="card-surface p-8 text-center text-neutral-200 text-lg">{card.name}</div>
-        )}
+      <div className="flex flex-col items-center gap-4" onClick={(e) => e.stopPropagation()}>
+        <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-2.5 shadow-2xl shadow-black/60">
+          <CardImage
+            key={card.imageUrl}
+            src={card.imageUrl}
+            alt={card.name}
+            aspect={cardAspect(card.game)}
+            className="h-[70vh] max-w-[85vw] rounded-lg"
+            imgClassName="object-contain"
+          />
+        </div>
         <p className="text-sm font-medium text-neutral-200">{card.name}</p>
       </div>
     </div>

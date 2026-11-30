@@ -1,75 +1,38 @@
 "use client";
 
-import { useCallback, type CSSProperties, type ReactNode } from "react";
-import { DEFAULT_CARD_ASPECT } from "@/lib/games";
+import { useState, type ReactNode } from "react";
 
 type Props = {
-  src: string | null | undefined;
+  src: string | null;
   alt: string;
-  aspect?: string;
+  aspect: string;
   className?: string;
-  style?: CSSProperties;
   imgClassName?: string;
-  priority?: boolean;
   fallback?: ReactNode;
-  fallbackClassName?: string;
   children?: ReactNode;
 };
 
-export function CardImage({
-  src,
-  alt,
-  aspect = DEFAULT_CARD_ASPECT,
-  className = "",
-  style,
-  imgClassName = "",
-  priority = false,
-  fallback,
-  fallbackClassName = "",
-  children,
-}: Props) {
-  const attach = useCallback((img: HTMLImageElement | null) => {
-    if (img?.complete) {
-      img.dataset.state = img.naturalWidth > 0 ? "loaded" : "error";
-    }
-  }, []);
-
-  const fallbackContent = fallback ?? (
-    <span className="line-clamp-4 text-xs font-medium text-neutral-300">{alt}</span>
-  );
+export function CardImage({ src, alt, aspect, className = "", imgClassName = "", fallback, children }: Props) {
+  const [failed, setFailed] = useState(false);
+  const showImage = src && !failed;
 
   return (
-    <div
-      className={`card-image skeleton relative overflow-hidden ${className}`}
-      style={{ aspectRatio: aspect, ...style }}
-    >
-      {src ? (
-        <>
-          <img
-            key={src}
-            ref={attach}
-            src={src}
-            alt={alt}
-            data-state="loading"
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            draggable={false}
-            onLoad={(e) => {
-              e.currentTarget.dataset.state = "loaded";
-            }}
-            onError={(e) => {
-              e.currentTarget.dataset.state = "error";
-            }}
-            className={`peer card-image-img ${imgClassName}`}
-          />
-          <div
-            className={`card-image-fallback hidden peer-data-[state=error]:flex ${fallbackClassName}`}
-          >
-            {fallbackContent}
-          </div>
-        </>
+    <div className={`relative overflow-hidden bg-[#16161b] ${className}`} style={{ aspectRatio: aspect }}>
+      {showImage ? (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 h-full w-full object-cover ${imgClassName}`}
+        />
       ) : (
-        <div className={`card-image-fallback flex ${fallbackClassName}`}>{fallbackContent}</div>
+        fallback ?? (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#101014] p-2 text-center">
+            <span className="line-clamp-4 text-xs font-medium text-neutral-300">{alt}</span>
+          </div>
+        )
       )}
       {children}
     </div>

@@ -1,22 +1,19 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { apiFetch, ApiError } from "@/lib/api";
-import { CardSearch, DeckSection } from "@/app/components/card-search";
-import { GAME_ACCENT, cardAspect } from "@/lib/games";
-import { itemIndex } from "@/lib/motion";
+import { apiFetch, errorMessage } from "@/lib/api";
+import type { SearchResult } from "@/lib/card-apis";
+import { cardAspect, getGameByName } from "@/lib/games";
+import { CardFocusModal, type FocusedCard } from "@/app/components/card-focus-modal";
 import { CardImage } from "@/app/components/card-image";
+import { CardSearch, type DeckSection } from "@/app/components/card-search";
+import { EmptyState } from "@/app/components/empty-state";
+import { Icon } from "@/app/components/icons";
 import { Loading } from "@/app/components/loading";
-import { EmptyState, CardStackIcon, ZoomIcon } from "@/app/components/empty-state";
-import { CardFocusModal, FocusedCard } from "@/app/components/card-focus-modal";
 import { PageBanner } from "@/app/components/page-banner";
-
-const EXTRA_DECK_CATEGORY = "Extra Deck";
-const MAIN_DECK_CATEGORY = "Main Deck";
 
 type DeckCard = {
   id: number;
@@ -39,49 +36,32 @@ type Deck = {
   cards: DeckCard[];
 };
 
-export default function DeckDetailPage() {
-  const params = useParams();
-  const deckId = params.deck_id;
+function countCards(cards: DeckCard[]) {
+  return cards.reduce((total, card) => total + card.quantity, 0);
+}
+
+export default function DeckPage() {
+  const { deck_id: deckId } = useParams();
   const { token, user } = useAuth();
   const router = useRouter();
 
   const [deck, setDeck] = useState<Deck | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-
-  const [addError, setAddError] = useState<string | null>(null);
-  const [cardActionError, setCardActionError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
-  const [justSaved, setJustSaved] = useState(false);
-
-  const requestIdRef = useRef(0);
-
-  const deckRef = useRef<Deck | null>(null);
-
-  const addCardChainRef = useRef<Promise<void>>(Promise.resolve());
 
   async function loadDeck() {
-    const requestId = ++requestIdRef.current;
     try {
-      const data = await apiFetch<Deck>(`/me/decks/${deckId}`, { token });
-      if (requestIdRef.current === requestId) {
-        setDeck(data);
-        deckRef.current = data;
-      }
+      setDeck(await apiFetch<Deck>(`/me/decks/${deckId}`, { token }));
     } catch {
       try {
-        const data = await apiFetch<Deck>(`/decks/${deckId}`);
-        if (requestIdRef.current === requestId) {
-          setDeck(data);
-          deckRef.current = data;
-        }
-      } catch (err2) {
-        if (requestIdRef.current === requestId) {
-          setError(err2 instanceof ApiError ? err2.message : "Deck not found");
-        }
+        setDeck(await apiFetch<Deck>(`/decks/${deckId}`));
+      } catch (err) {
+        setError(errorMessage(err, "Deck not found"));
       }
     } finally {
-      if (requestIdRef.current === requestId) setIsLoading(false);
+      setIsLoading(false);
     }
   }
 
@@ -89,139 +69,76 @@ export default function DeckDetailPage() {
     loadDeck();
   }, [deckId, token]);
 
-  const isYugioh = deck?.game === "Yu-Gi-Oh!";
-
-  function handleSelectCard(
-    card: { name: string; externalId: string; imageUrl: string },
-    section?: DeckSection,
-  ) {
-    addCardChainRef.current = addCardChainRef.current.then(() =>
-      addCardToDeck(card, section),
-    );
-  }
-
-  async function addCardToDeck(
-    card: { name: string; externalId: string; imageUrl: string },
-    section?: DeckSection,
-  ) {
-    setAddError(null);
-
-    const category = isYugioh
-      ? section === "extra"
-        ? EXTRA_DECK_CATEGORY
-        : MAIN_DECK_CATEGORY
-      : null;
-
-    const existing = deckRef.current?.cards.find((c) =>
-      (card.externalId
-        ? c.external_card_id === card.externalId
-        : c.card_name === card.name) && c.category === category,
-    );
-
+  async function saveChange(request: () => Promise<unknown>) {
+    if (isSaving) return;
+    setIsSaving(true);
     try {
-      if (existing) {
-        await apiFetch(`/decks/${deckId}/cards/${existing.id}`, {
-          method: "PUT",
-          token,
-          body: { quantity: existing.quantity + 1 },
-        });
-      } else {
-        await apiFetch(`/decks/${deckId}/cards`, {
-          method: "POST",
-          token,
-          body: {
-            card_name: card.name,
-            external_card_id: card.externalId,
-            image_url: card.imageUrl,
-            quantity: 1,
-            category,
-          },
-        });
-      }
+      await request();
       await loadDeck();
     } catch (err) {
-      setAddError(err instanceof ApiError ? err.message : "Failed to add card");
+      setError(errorMessage(err, "Couldn't update the deck"));
+    } finally {
+      setIsSaving(false);
     }
   }
 
-  async function handleRemoveOneCopy(card: DeckCard) {
-    try {
-      if (card.quantity <= 1) {
-        await apiFetch(`/decks/${deckId}/cards/${card.id}`, {
-          method: "DELETE",
-          token,
-        });
-      } else {
-        await apiFetch(`/decks/${deckId}/cards/${card.id}`, {
-          method: "PUT",
-          token,
-          body: { quantity: card.quantity - 1 },
-        });
-      }
-      await loadDeck();
-    } catch (err) {
-      setCardActionError(
-        err instanceof ApiError ? err.message : "Failed to remove card",
-      );
-    }
-  }
+  function addCard(card: SearchResult, section: DeckSection) {
+    if (!deck) return;
+    const category = deck.game === "Yu-Gi-Oh!" ? (section === "extra" ? "Extra Deck" : "Main Deck") : null;
+    const existing = deck.cards.find((c) => c.external_card_id === card.externalId && c.category === category);
 
-  if (isLoading) {
-    return <Loading />;
-  }
-
-  if (error || !deck) {
-    return (
-      <div className="text-center mt-16 text-red-400">
-        {error ?? "Deck not found"}
-      </div>
+    saveChange(() =>
+      existing
+        ? apiFetch(`/decks/${deckId}/cards/${existing.id}`, { method: "PUT", token, body: { quantity: existing.quantity + 1 } })
+        : apiFetch(`/decks/${deckId}/cards`, {
+            method: "POST",
+            token,
+            body: { card_name: card.name, external_card_id: card.externalId, image_url: card.imageUrl, quantity: 1, category },
+          }),
     );
   }
 
-  const isOwner = user?.id === deck.owner_id;
-
-  function handleDone() {
-    setJustSaved(true);
-    setTimeout(() => router.push("/decks/mine"), 600);
+  function removeOneCopy(card: DeckCard) {
+    saveChange(() =>
+      card.quantity > 1
+        ? apiFetch(`/decks/${deckId}/cards/${card.id}`, { method: "PUT", token, body: { quantity: card.quantity - 1 } })
+        : apiFetch(`/decks/${deckId}/cards/${card.id}`, { method: "DELETE", token }),
+    );
   }
 
-  async function handleDelete() {
-    if (!confirm(`Delete "${deck?.name}"? This can't be undone.`)) return;
-
+  async function deleteDeck() {
+    if (!deck || !confirm(`Delete "${deck.name}"? This can't be undone.`)) return;
     try {
       await apiFetch(`/decks/${deckId}`, { method: "DELETE", token });
       router.push("/decks/mine");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to delete deck");
+      setError(errorMessage(err, "Failed to delete deck"));
     }
   }
 
-  const cardCount = deck.cards.reduce((sum, c) => sum + c.quantity, 0);
-  const accent = GAME_ACCENT[deck.game] ?? "bg-brand";
-  const currentGame = deck.game;
+  if (isLoading) return <Loading />;
+  if (!deck) return <div className="mt-16 text-center text-red-400">{error ?? "Deck not found"}</div>;
 
-  function renderCardTile(card: DeckCard, index = 0) {
+  const isOwner = user?.id === deck.owner_id;
+  const isYugioh = deck.game === "Yu-Gi-Oh!";
+
+  function cardTile(card: DeckCard) {
     return (
-      <div key={card.id} className="grid-card tile-in group" style={itemIndex(index)}>
+      <div key={card.id} className="grid-card group">
         <CardImage
           src={card.image_url}
           alt={card.card_name}
-          aspect={cardAspect(currentGame)}
+          aspect={cardAspect(deck?.game)}
           className="grid-card-frame"
           imgClassName="grid-card-img"
         >
-          {isOwner && (
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-          )}
           <button
             type="button"
-            onClick={() =>
-              setFocusedCard({ name: card.card_name, imageUrl: card.image_url, game: currentGame })
-            }
+            onClick={() => setFocusedCard({ name: card.card_name, imageUrl: card.image_url, game: deck?.game ?? "" })}
             aria-label={`Enlarge ${card.card_name}`}
             className="zoom-btn"
           >
-            <ZoomIcon className="h-3.5 w-3.5" />
+            <Icon name="zoom" className="h-3.5 w-3.5" />
           </button>
         </CardImage>
 
@@ -229,135 +146,94 @@ export default function DeckDetailPage() {
 
         {isOwner && (
           <button
-            onClick={() => handleRemoveOneCopy(card)}
+            onClick={() => removeOneCopy(card)}
             aria-label={`Remove one copy of ${card.card_name}`}
-            className="absolute top-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-md opacity-0 scale-90 transition-all duration-200 hover:bg-red-600 hover:text-white group-hover:opacity-100 group-hover:scale-100"
+            className="absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 text-red-600 opacity-0 shadow-md transition-opacity hover:bg-red-600 hover:text-white group-focus-within:opacity-100 group-hover:opacity-100"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className="h-3.5 w-3.5"
-            >
-              <path
-                fillRule="evenodd"
-                d="M4.22 4.22a.75.75 0 011.06 0L10 8.94l4.72-4.72a.75.75 0 111.06 1.06L11.06 10l4.72 4.72a.75.75 0 11-1.06 1.06L10 11.06l-4.72 4.72a.75.75 0 01-1.06-1.06L8.94 10 4.22 5.28a.75.75 0 010-1.06z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <Icon name="x" className="h-3.5 w-3.5" strokeWidth={2.5} />
           </button>
         )}
       </div>
     );
   }
 
-  function renderSection(title: string, cards: DeckCard[], size: "default" | "sm") {
-    const count = cards.reduce((sum, c) => sum + c.quantity, 0);
-    const hasCards = cards.length > 0;
-    const bodyClass = size === "sm" ? "tray-body-sm" : "tray-body";
+  function cardTray(title: string, cards: DeckCard[], small = false) {
+    const bodyClass = small ? "tray-body-sm" : "tray-body";
     return (
       <div>
-        <h3 className="text-sm font-medium text-neutral-400 mb-2">
-          {title} <span className="text-neutral-500 font-normal">({count})</span>
-        </h3>
+        {title && (
+          <h3 className="mb-2 text-sm font-medium text-neutral-400">
+            {title} <span className="font-normal text-neutral-500">({countCards(cards)})</span>
+          </h3>
+        )}
         <div className="tray">
-          <div
-            className={
-              hasCards
-                ? `${bodyClass} grid grid-cols-4 gap-3 items-start content-start`
-                : `${bodyClass} flex items-center justify-center`
-            }
-          >
-            {hasCards ? (
-              cards.map(renderCardTile)
-            ) : (
-              <EmptyState title={`No ${title.toLowerCase()} cards yet.`} />
-            )}
-          </div>
+          {cards.length > 0 ? (
+            <div className={`${bodyClass} grid grid-cols-4 content-start items-start gap-3`}>{cards.map(cardTile)}</div>
+          ) : (
+            <div className={`${bodyClass} flex items-center justify-center`}>
+              <EmptyState title="No cards added yet." />
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  const mainDeckCards = deck.cards.filter((c) => c.category !== EXTRA_DECK_CATEGORY);
-  const extraDeckCards = deck.cards.filter((c) => c.category === EXTRA_DECK_CATEGORY);
+  const totalCards = countCards(deck.cards);
+  const extraDeck = deck.cards.filter((card) => card.category === "Extra Deck");
+  const mainDeck = deck.cards.filter((card) => card.category !== "Extra Deck");
 
   return (
     <>
       <PageBanner tag="010101_DECK" title={deck.name} subtitle={deck.description ?? undefined}>
-        <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${accent}`}>
+        <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${getGameByName(deck.game)?.color ?? "bg-brand"}`}>
           {deck.game}
         </span>
         {deck.format && <span className="badge">{deck.format}</span>}
         {deck.play_style && <span className="badge">{deck.play_style}</span>}
         {!deck.is_public && <span className="badge">Private</span>}
         <span className="badge">
-          {cardCount} {cardCount === 1 ? "card" : "cards"}
+          {totalCards} {totalCards === 1 ? "card" : "cards"}
         </span>
       </PageBanner>
 
-      <div className="w-full max-w-7xl mx-auto mt-10 px-4 pb-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+      <div className="mx-auto mt-10 w-full max-w-7xl px-4 pb-16">
+        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-2">
           {isOwner && (
             <div>
-              <h2 className="text-lg font-medium mb-3">Add cards</h2>
-              <CardSearch game={deck.game} onSelectCard={handleSelectCard} />
-              {addError && <p className="text-red-400 text-sm mt-2">{addError}</p>}
+              <h2 className="mb-3 text-lg font-medium">Add cards</h2>
+              <CardSearch game={deck.game} onSelectCard={addCard} />
             </div>
           )}
 
           <div>
-            <h2 className="text-lg font-medium mb-3">
-              Deck{" "}
-              <span className="text-neutral-400 font-normal">({cardCount})</span>
+            <h2 className="mb-3 text-lg font-medium">
+              Deck <span className="font-normal text-neutral-400">({totalCards})</span>
             </h2>
             {isOwner && <div className="search-row" aria-hidden="true" />}
 
             {isYugioh ? (
               <div className="flex flex-col gap-6">
-                {renderSection("Main Deck", mainDeckCards, "default")}
-                {renderSection("Extra Deck", extraDeckCards, "sm")}
+                {cardTray("Main Deck", mainDeck)}
+                {cardTray("Extra Deck", extraDeck, true)}
               </div>
             ) : (
-              <div className="tray">
-                <div
-                  className={
-                    deck.cards.length === 0
-                      ? "tray-body flex items-center justify-center"
-                      : "tray-body grid grid-cols-4 gap-3 items-start content-start"
-                  }
-                >
-                  {deck.cards.length === 0 ? (
-                    <EmptyState
-                      title="No cards added yet."
-                      icon={<CardStackIcon className="h-7 w-7 text-neutral-600" />}
-                    />
-                  ) : (
-                    deck.cards.map(renderCardTile)
-                  )}
-                </div>
-              </div>
+              cardTray("", deck.cards)
             )}
 
-            {cardActionError && (
-              <p className="text-red-400 text-sm mt-2">{cardActionError}</p>
-            )}
+            {error && <p className="mt-2 text-sm text-red-400">{error}</p>}
           </div>
         </div>
 
         {isOwner && (
-          <div className="flex gap-3 mt-8 border-t border-neutral-800 pt-6">
-            <button
-              onClick={handleDone}
-              disabled={justSaved}
-              className="btn-primary py-2 px-4"
-            >
-              {justSaved ? "Saved" : "Done editing"}
-            </button>
-            <Link href={`/decks/${deckId}/edit`} className="btn-secondary py-2 px-4">
+          <div className="mt-8 flex gap-3 border-t border-neutral-800 pt-6">
+            <Link href="/decks/mine" className="btn-primary px-4 py-2">
+              Done editing
+            </Link>
+            <Link href={`/decks/${deckId}/edit`} className="btn-secondary px-4 py-2">
               Edit deck
             </Link>
-            <button onClick={handleDelete} className="btn-danger">
+            <button onClick={deleteDeck} className="btn-danger">
               Delete deck
             </button>
           </div>
