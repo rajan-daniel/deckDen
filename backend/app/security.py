@@ -1,53 +1,38 @@
-from passlib.context import CryptContext
-from datetime import datetime, timedelta, timezone
-from jose import jwt
 import hashlib
 import os
 import secrets
+from datetime import datetime, timedelta, timezone
+
+from jose import jwt
+from passlib.context import CryptContext
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
-    raise RuntimeError(
-        "SECRET_KEY environment variable is not set. Generate one with "
-        "`openssl rand -hex 32` and set it in your .env (local) or your "
-        "hosting platform's environment variables (production)."
-    )
+    raise RuntimeError("SECRET_KEY environment variable is not set.")
+
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+LOGIN_TOKEN_MINUTES = 60
+ACCESS_TOKEN_PREFIX = "dd_pat_"
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
-def hash_password(plain_password: str) -> str:
-    return pwd_context.hash(plain_password)
-
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
-
-def create_access_token(data: dict):
-    to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+password_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
-def generate_reset_token() -> str:
+def hash_password(password: str) -> str:
+    return password_context.hash(password)
+
+
+def verify_password(password: str, hashed_password: str) -> bool:
+    return password_context.verify(password, hashed_password)
+
+
+def create_login_token(user_id: int) -> str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=LOGIN_TOKEN_MINUTES)
+    return jwt.encode({"sub": str(user_id), "exp": expires}, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def make_random_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-def hash_reset_token(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
-
-
-PAT_PREFIX = "dd_pat_"
-PAT_DISPLAY_LENGTH = len(PAT_PREFIX) + 4
-PAT_IDLE_DAYS = 90
-PAT_MAX_LIFETIME_DAYS = 365
-
-
-def generate_pat() -> str:
-    return PAT_PREFIX + secrets.token_urlsafe(32)
-
-
-def hash_pat(token: str) -> str:
+def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
