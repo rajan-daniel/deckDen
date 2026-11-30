@@ -9,7 +9,6 @@ import { DeckCard, type DeckSummary } from "./deck-card";
 import { PageBanner } from "./page-banner";
 
 type Props = {
-  /** The game to show, or undefined for every game. */
   gameName?: string;
 };
 
@@ -21,11 +20,7 @@ function pillClass(active: boolean) {
   }`;
 }
 
-// The public deck listing, shared by /decks (all games) and
-// /decks/browse/[game] (one game). The pills navigate between them.
 export function BrowseDecks({ gameName }: Props) {
-  // The result remembers which game it was loaded for, so switching games
-  // reads as "loading" until the new answer lands, with no setState in the effect body.
   const key = gameName ?? "all";
   const [result, setResult] = useState<{
     key: string;

@@ -33,12 +33,9 @@ describe("CardSearch loading states", () => {
     type("levi");
 
     expect(screen.getByRole("status")).toHaveTextContent("Searching...");
-    // A full tray of skeleton tiles, each already the shape of a card.
     const tiles = container.querySelectorAll<HTMLElement>(".tray .skeleton");
     expect(tiles).toHaveLength(12);
     expect(tiles[0].style.aspectRatio).toBe("63 / 88");
-    // The tray is already laid out as the results grid, not the centered
-    // "searching" message, so results replace the placeholders in place.
     const tray = container.querySelector(".tray-body")!;
     expect(tray).toHaveClass("grid", "grid-cols-4");
     expect(tray).toHaveAttribute("aria-busy", "true");
@@ -54,7 +51,6 @@ describe("CardSearch loading states", () => {
       vi.advanceTimersByTime(400);
     });
     expect(searchFn).toHaveBeenCalledWith("levi");
-    // Still waiting on the network: placeholders stay.
     expect(container.querySelectorAll(".tray .skeleton")).toHaveLength(12);
 
     await act(async () => {
@@ -63,8 +59,6 @@ describe("CardSearch loading states", () => {
 
     expect(screen.queryByRole("status")).toBeNull();
     const art = screen.getByAltText("Levi");
-    // The picture hasn't downloaded yet, but its frame already has the final
-    // shape and shows a skeleton, so the grid doesn't reflow when art arrives.
     expect(art).toHaveAttribute("data-state", "loading");
     const frames = container.querySelectorAll<HTMLElement>(".tray .card-image");
     expect(frames).toHaveLength(2);

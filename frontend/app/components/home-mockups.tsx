@@ -3,13 +3,6 @@ import { enterDelay, itemIndex, motionStyle, revealDelay, staggerGap } from "@/l
 import { CardArt } from "./card-art";
 import { Icon } from "./icons";
 
-// Static, decorative previews of the app used on the marketing home page.
-// They are built from plain markup (no data fetching) and use placeholder art.
-// Their lists carry data-reveal / --i hooks so they animate as they scroll in.
-
-// Placeholder card art. Monsters and Union Arena keep their game colors (the
-// same ones as the game chips); Spell and Trap stay inside the site's crimson
-// and wine range so no stray hue fights the theme.
 const YGO: [string, string] = ["#8b5cf6", "#c026d3"];
 const SPELL: [string, string] = ["#e0485b", "#8f1d2d"];
 const TRAP: [string, string] = ["#9d3a63", "#3a1226"];
@@ -77,7 +70,6 @@ export function DeckPreviewWindow() {
         </div>
         <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-3">
           {HERO_CARDS.map((card, i) => (
-            // The window rises into place first; its cards then arrive one by one.
             <div
               key={card.name}
               className="anim-rise flex items-start gap-4"
@@ -127,7 +119,6 @@ export function BuilderWindow() {
             <Icon name="search" className="h-4 w-4 text-neutral-400" />
             levi
           </div>
-          {/* Once the window has slid in, the results drop in row by row. */}
           <ul
             data-reveal="stagger"
             style={motionStyle(revealDelay(420), staggerGap(110))}
@@ -200,8 +191,6 @@ export function FannedGames() {
         const isLive = live.has(name);
         const place = GAME_PALETTE[name];
         return (
-          // Each card starts stacked and fans out into its own rotation as the
-          // section scrolls in (see data-reveal="fan" in globals.css).
           <div
             key={name}
             data-reveal="fan"
@@ -209,7 +198,6 @@ export function FannedGames() {
             className={`relative -mx-4 flex h-64 w-44 flex-col items-center justify-between overflow-hidden rounded-3xl border-2 border-white/80 p-4 text-center shadow-2xl shadow-black/50 sm:h-72 sm:w-48 sm:-mx-3 ${GAME_ACCENT[name]} ${place.rotate} ${place.z}`}
           >
             <div className="halftone absolute inset-0 opacity-25" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={GAME_LOGO[name]}
               alt=""

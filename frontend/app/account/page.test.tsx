@@ -31,7 +31,6 @@ type Passkey = { id: number; device_label: string | null; created_at: string; la
 const older: Passkey = { id: 1, device_label: null, created_at: "2026-10-01T12:00:00Z", last_used_at: null };
 const newer: Passkey = { id: 2, device_label: null, created_at: "2026-10-08T12:00:00Z", last_used_at: "2026-10-09T12:00:00Z" };
 
-// The fake backend: the list endpoint returns whatever `passkeys` currently holds.
 let passkeys: Passkey[];
 
 function backend(overrides: Record<string, (opts: { body?: unknown; token?: string }) => unknown> = {}) {
@@ -39,7 +38,6 @@ function backend(overrides: Record<string, (opts: { body?: unknown; token?: stri
     const key = `${opts.method ?? "GET"} ${path}`;
     if (overrides[key]) return overrides[key](opts);
     if (key === "GET /webauthn/credentials") return [...passkeys];
-    // The AI assistants section loads its own list; these tests don't exercise it.
     if (key === "GET /me/tokens") return [];
     throw new Error(`unexpected request: ${key}`);
   });
@@ -118,7 +116,6 @@ describe("account page: adding a passkey", () => {
     const optionsCall = apiFetch.mock.calls.find(([p]) => p === "/webauthn/register/options")!;
     expect(optionsCall[1]).toEqual({ method: "POST", token: "session-token" });
     const verifyCall = apiFetch.mock.calls.find(([p]) => p === "/webauthn/register/verify")!;
-    // The object itself, not a pre-stringified copy (apiFetch stringifies once).
     expect(verifyCall[1].body).toBe(attestation);
     expect(verifyCall[1].token).toBe("session-token");
   });
@@ -182,7 +179,6 @@ describe("account page: removing a passkey", () => {
     });
     render(<AccountPage />);
     const items = await screen.findAllByRole("listitem");
-    // Row 2 is `older` (id 1, "Never used"): remove that one.
     fireEvent.click(within(items[1]).getByRole("button", { name: "Remove" }));
     fireEvent.click(await screen.findByRole("button", { name: "Confirm remove" }));
 

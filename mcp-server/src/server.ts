@@ -7,11 +7,8 @@ import {
   type DeckClient,
 } from "./tools.js";
 
-// Keep in step with "version" in package.json.
 const SERVER_VERSION = "1.0.0";
 
-// Builds the server and registers the two tools. Does not connect to anything,
-// so tests can attach their own transport and a fake client.
 export function createServer(client: DeckClient): McpServer {
   const server = new McpServer({ name: "deckden", version: SERVER_VERSION });
 

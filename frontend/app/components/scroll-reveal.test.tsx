@@ -24,7 +24,6 @@ class FakeObserver {
   }
 }
 
-// jsdom has no layout, so give each element the position the test wants.
 function place(el: Element, top: number) {
   el.getBoundingClientRect = () => ({ top, bottom: top + 100, left: 0, right: 100, width: 100, height: 100, x: 0, y: top, toJSON() {} });
 }
@@ -92,8 +91,6 @@ describe("ScrollReveal", () => {
   });
 
   it("behaves the same for visitors who prefer reduced motion", () => {
-    // The stylesheet reduces the reveal to a plain fade for them; the script
-    // still has to flip the states, or those visitors would never see the content.
     mockMotionPreference(true);
     const { below } = setup();
 

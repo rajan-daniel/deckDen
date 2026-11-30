@@ -23,8 +23,6 @@ from app.security import (
 
 RESET_TOKEN_EXPIRE_MINUTES = 30
 MAX_ACTIVE_PATS_PER_USER = 10
-# Refresh a token's last_used_at / idle expiry at most this often, so a busy
-# assistant doesn't cause a database write on every single request.
 PAT_USAGE_UPDATE_INTERVAL = timedelta(minutes=5)
 
 Base.metadata.create_all(bind=engine)
@@ -37,13 +35,11 @@ def root():
 
 @app.get("/health/db")
 def db_health_check(db: Session = Depends(get_db)):
-    """Proves FastAPI can actually talk to Postgres."""
     result = db.execute(text("SELECT 1"))
     return {"database": "connected", "result": result.scalar()}
 
 @app.post("/signup", response_model=schemas.UserResponse)
 def signup(payload: schemas.UserCreate, db: Session = Depends(get_db)):
-    # Check if username or email is already taken
     existing_user = db.query(models.User).filter(
         (models.User.username == payload.username) | (models.User.email == payload.email)
     ).first()
@@ -51,7 +47,6 @@ def signup(payload: schemas.UserCreate, db: Session = Depends(get_db)):
     if existing_user:
         raise HTTPException(status_code=400, detail="Username or email already registered")
 
-    # Hash the password before storing anything
     new_user = models.User(
         username=payload.username,
         email=payload.email,
@@ -92,7 +87,6 @@ def request_password_reset(payload: schemas.PasswordResetRequest, db: Session = 
         db.commit()
         email_service.send_password_reset_email(user.email, raw_token)
 
-    # Same response either way — this must not reveal whether an email is registered.
     return {"message": "If that email is registered, we've sent a password reset link."}
 
 @app.post("/password-reset/confirm")
@@ -111,8 +105,6 @@ def confirm_password_reset(payload: schemas.PasswordResetConfirm, db: Session = 
 
     user.hashed_password = hash_password(payload.new_password)
     reset_token.used_at = datetime.now(timezone.utc)
-    # A reset suggests the account may have been compromised, so disconnect
-    # every AI assistant; the user can reconnect the ones they trust.
     db.query(models.PersonalAccessToken).filter(
         models.PersonalAccessToken.user_id == user.id
     ).delete()
@@ -120,7 +112,6 @@ def confirm_password_reset(payload: schemas.PasswordResetConfirm, db: Session = 
 
     return {"message": "Password updated"}
 
-#GET CURRENT USER
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 import os
@@ -154,12 +145,6 @@ def get_current_user_or_token(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db)
 ):
-    """Like get_current_user, but also accepts a personal access token.
-
-    This is deliberately a SEPARATE dependency, used only on an explicit
-    allow-list of read-only endpoints. Everything else keeps get_current_user,
-    which rejects personal access tokens, so a token handed to an AI assistant
-    can never delete the account, manage passkeys, or create more tokens."""
     if not token.startswith(PAT_PREFIX):
         return get_current_user(token=token, db=db)
 
@@ -167,22 +152,17 @@ def get_current_user_or_token(
         models.PersonalAccessToken.token_hash == hash_pat(token)
     ).first()
 
-    # An unrecognized token gets the same generic error as a bad JWT.
     if pat is None:
         raise HTTPException(status_code=401, detail="Invalid authentication token")
 
     now = datetime.now(timezone.utc)
 
-    # Only someone holding the real token can ever reach this message, so being
-    # specific leaks nothing, and it's what the assistant will show the user.
     if pat.expires_at <= now:
         raise HTTPException(
             status_code=401,
             detail="This access token has expired. Reconnect your assistant in your account settings.",
         )
 
-    # Idle expiry: using the token pushes its expiry out, never past the
-    # absolute lifetime cap. Throttled so it isn't a write on every request.
     if pat.last_used_at is None or now - pat.last_used_at >= PAT_USAGE_UPDATE_INTERVAL:
         pat.last_used_at = now
         pat.expires_at = min(
@@ -209,9 +189,7 @@ def delete_my_account(
     db.delete(current_user)
     db.commit()
     return {"message": "Account deleted"}
-#GET CURRENT USER
 
-# DECK ENDPOINTS
 @app.post("/decks", response_model=schemas.DeckResponse)
 def create_deck(
     payload: schemas.DeckCreate,
@@ -235,7 +213,6 @@ def create_deck(
     return new_deck
 
 def _deck_summary(deck: models.Deck) -> models.Deck:
-    """Attach the fields DeckSummaryResponse needs that aren't plain columns."""
     deck.owner_username = deck.owner.username
     first_card = min(deck.cards, key=lambda c: c.id, default=None)
     deck.preview_image_url = first_card.image_url if first_card else None
@@ -267,9 +244,7 @@ def get_my_deck(
         raise HTTPException(status_code=404, detail="Deck not found")
 
     return deck
-# DECK ENDPOINTS
 
-# Public Browse Decks that are Public with no Auth #
 @app.get("/decks", response_model=list[schemas.DeckSummaryResponse])
 def get_public_decks(
     game: str | None = None,
@@ -284,7 +259,6 @@ def get_public_decks(
 
     return [_deck_summary(deck) for deck in query.all()]
 
-# Private get deck by deck ID #
 @app.get("/decks/{deck_id}", response_model=schemas.DeckWithCardsResponse)
 def get_public_deck(deck_id: int, db: Session = Depends(get_db)):
     deck = db.query(models.Deck).filter(models.Deck.id == deck_id).first()
@@ -297,7 +271,6 @@ def get_public_deck(deck_id: int, db: Session = Depends(get_db)):
 
     return deck
 
-# Private UPDATE deck by deck ID #
 @app.put("/decks/{deck_id}", response_model=schemas.DeckResponse)
 def update_deck(
     deck_id: int,
@@ -323,7 +296,6 @@ def update_deck(
 
     return deck
 
-# Private DELETE deck by deck ID #
 @app.delete("/decks/{deck_id}")
 def delete_deck(
     deck_id: int,
@@ -343,7 +315,6 @@ def delete_deck(
 
     return {"message": "Deck deleted"}
 
-# Card endpoints
 @app.post("/decks/{deck_id}/cards", response_model=schemas.DeckCardResponse)
 def add_card_to_deck(
     deck_id: int,
@@ -446,8 +417,6 @@ def delete_deck_card(
 
     return {"message": "Card deleted"}
 
-# Card endpoints
-
 @app.get("/users/{username}/decks", response_model=list[schemas.DeckSummaryResponse])
 def get_user_public_decks(username: str, db: Session = Depends(get_db)):
     user = db.query(models.User).filter(models.User.username == username).first()
@@ -472,12 +441,8 @@ def search_users(q: str, db: Session = Depends(get_db)):
         models.User.username.ilike(f"%{q}%")
     ).limit(8).all()
 
-# CORS
 from fastapi.middleware.cors import CORSMiddleware
 
-# Comma-separated list so this can carry a production domain, a Vercel
-# preview URL, and local dev all at once. Defaults to local dev only so
-# nothing is silently wide-open if this is ever left unset in production.
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
@@ -509,8 +474,6 @@ def search_union_arena_cards(q: str, db: Session = Depends(get_db)):
         for c in cards
     ]
 
-# Proxied so the API key stays server-side instead of sitting in a client-side
-# fetch where anyone's devtools could read it and burn through our quota.
 POKEMON_TCG_API_KEY = os.getenv("POKEMON_TCG_API_KEY")
 
 async def _fetch_pokemon_cards(query: str) -> list[dict]:
@@ -523,10 +486,6 @@ async def _fetch_pokemon_cards(query: str) -> list[dict]:
                 headers=headers,
             )
     except httpx.HTTPError:
-        # Covers timeouts and connection failures, not just a bad status
-        # code - the whole point of proxying is to survive the upstream
-        # API being slow or flaky, so this can't be allowed to bubble up
-        # as a raw 500.
         raise HTTPException(status_code=502, detail="Pokemon card search failed")
 
     if res.status_code != 200:
@@ -550,7 +509,6 @@ async def search_pokemon_cards(q: str):
         for c in cards
     ]
 
-#webauthn Section Passkeys
 import json
 import logging
 from webauthn import generate_registration_options, options_to_json, verify_registration_response, generate_authentication_options, verify_authentication_response
@@ -576,8 +534,6 @@ async def get_registration_options(
         rp_name="DeckDen",
         user_id=str(current_user.id).encode("utf-8"),
         user_name=current_user.email,
-        # Must match require_user_verification=True in register/verify, or the
-        # authenticator may legitimately skip verification and we'd reject it.
         authenticator_selection=AuthenticatorSelectionCriteria(
             user_verification=UserVerificationRequirement.REQUIRED,
         ),
@@ -597,18 +553,13 @@ async def get_registration_options(
 
 @app.post("/webauthn/register/verify")
 async def verify_registration(
-    payload: dict,  # Captures the raw JSON directly from the browser's startRegistration()
+    payload: dict,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user)
 ):
     WEBAUTHN_RP_ID = os.getenv("WEBAUTHN_RP_ID", "localhost")
-    # Origin is the *frontend's* origin (where the browser page making the
-    # WebAuthn call is loaded from) - not this API's own origin. Same default
-    # as CORS_ORIGINS below, for the same reason: local Next.js dev runs on
-    # :3000, this API runs on :8000.
     WEBAUTHN_EXPECTED_ORIGIN = os.getenv("WEBAUTHN_EXPECTED_ORIGIN", "http://localhost:3000")
 
-    # 1. Fetch the active, unused registration challenge
     challenge_row = db.query(models.WebAuthnChallenge).filter(
         models.WebAuthnChallenge.user_id == current_user.id,
         models.WebAuthnChallenge.purpose == "registration",
@@ -621,23 +572,18 @@ async def verify_registration(
             detail="Registration challenge not found.",
         )
 
-    # 2. Check expiration
     if datetime.now(timezone.utc) > challenge_row.expires_at:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Challenge has expired.",
         )
 
-    # Invalidate the challenge now, before attempting verification, so it's
-    # single-use regardless of whether verification below succeeds or fails.
     challenge_row.used_at = datetime.now(timezone.utc)
     db.commit()
 
     try:
-        # 3. Parse raw dict into the WebAuthn typed object
         credential = parse_registration_credential_json(payload)
 
-        # 4. Cryptographically verify the client's payload
         verified = verify_registration_response(
             credential=credential,
             expected_challenge=base64url_to_bytes(challenge_row.challenge),
@@ -646,14 +592,12 @@ async def verify_registration(
             require_user_verification=True,
         )
     except Exception:
-        # Client gets a generic message; the real reason goes to the server log.
         logger.exception("WebAuthn registration verification failed")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Passkey registration failed.",
         )
 
-    # 5. Create the persistent WebAuthn credential record
     new_credential = models.WebAuthnCredential(
         user_id=current_user.id,
         credential_id=bytes_to_base64url(verified.credential_id),
@@ -672,17 +616,14 @@ async def verify_registration(
         )
 
     return {"status": "success", "message": "Passkey registered successfully"}
-#webauthn Login begin
 @app.post("/webauthn/login/options")
 async def get_login_options(
     payload: schemas.PasskeyLoginOptionsRequest, db: Session = Depends(get_db)
 ):
-    #edge case of null input
     if not payload.email:
         raise HTTPException(status_code=400, detail="Email field cannot be empty")
 
     WEBAUTHN_RP_ID = os.getenv("WEBAUTHN_RP_ID", "localhost")
-    # 1. Fetch user from database using payload (e.g., email or username)
     user = (
         db.query(models.User)
         .filter(models.User.email == payload.email)
@@ -691,35 +632,26 @@ async def get_login_options(
     if not user:
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
-    # 2. Query all registered WebAuthn credentials for this specific user
     user_credentials = (
         db.query(models.WebAuthnCredential)
         .filter(models.WebAuthnCredential.user_id == user.id)
         .all()
     )
 
-    # A user with no registered passkeys fails the same generic way as an
-    # unknown user - same status, same message. Also avoids passing an empty
-    # allow_credentials list into generate_authentication_options, which
-    # options_to_json can't serialize (AttributeError: 'str' object has no
-    # attribute 'value').
     if not user_credentials:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    # 3. Format the credentials array for the options payload
     allowed_credentials = [
         PublicKeyCredentialDescriptor(id=base64url_to_bytes(cred.credential_id))
         for cred in user_credentials
     ]
 
-    # 4. Generate the cryptographic challenge options
     options = generate_authentication_options(
         rp_id=WEBAUTHN_RP_ID,
         allow_credentials=allowed_credentials,
         user_verification=UserVerificationRequirement.REQUIRED,
     )
 
-    # 5. Correctly store the login challenge using the fetched user's ID
     challenge_row = models.WebAuthnChallenge(
         user_id=user.id,
         challenge=bytes_to_base64url(options.challenge),
@@ -730,8 +662,7 @@ async def get_login_options(
     db.add(challenge_row)
     db.commit()
 
-    # 6. Safely parse the generated option string to JSON dict format
-    json_string = options_to_json(options)  # the library supplies a built-in JSON conversion tool
+    json_string = options_to_json(options)
     return json.loads(json_string)
 
 @app.post("/webauthn/login/verify")
@@ -742,17 +673,11 @@ async def verify_login(
     WEBAUTHN_RP_ID = os.getenv("WEBAUTHN_RP_ID", "localhost")
     WEBAUTHN_EXPECTED_ORIGIN = os.getenv("WEBAUTHN_EXPECTED_ORIGIN", "http://localhost:3000")
 
-    # 1. Parse first - we don't know who's logging in until we read the
-    # credential's own id. That's why this endpoint isn't auth-gated: there's
-    # no session yet to gate on, same as password /login.
     try:
         credential = parse_authentication_credential_json(payload)
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    # 2. The credential's id tells us which stored credential - and
-    # therefore which user - this is. We don't know the user until this
-    # lookup succeeds.
     cred_row = db.query(models.WebAuthnCredential).filter(
         models.WebAuthnCredential.credential_id == credential.id
     ).first()
@@ -760,7 +685,6 @@ async def verify_login(
     if not cred_row:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    # 3. Find the matching, unused, unexpired login challenge for that user.
     challenge_row = db.query(models.WebAuthnChallenge).filter(
         models.WebAuthnChallenge.user_id == cred_row.user_id,
         models.WebAuthnChallenge.purpose == "login",
@@ -770,8 +694,6 @@ async def verify_login(
     if not challenge_row or datetime.now(timezone.utc) > challenge_row.expires_at:
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    # Invalidate now, before verification - single-use regardless of
-    # outcome, same reasoning as register/verify in WA-2.
     challenge_row.used_at = datetime.now(timezone.utc)
     db.commit()
 
@@ -789,26 +711,19 @@ async def verify_login(
         logger.exception("WebAuthn login verification failed")
         raise HTTPException(status_code=401, detail="Invalid email or password")
 
-    # 4. Update the stored sign_count so a future login can detect a cloned
-    # authenticator, and record when this passkey was last actually used.
     cred_row.sign_count = verified.new_sign_count
     cred_row.last_used_at = datetime.now(timezone.utc)
     db.commit()
 
-    # 5. Same session issuance as password login - the frontend doesn't need
-    # to know or care which path got the user here.
     access_token = create_access_token(data={"sub": str(cred_row.user_id)})
 
     return {"access_token": access_token, "token_type": "bearer"}
-#webauthn Login end
 
-#webauthn Manage begin
 @app.get("/webauthn/credentials", response_model=list[schemas.WebAuthnCredentialResponse])
 def list_my_passkeys(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # Scoped to the logged-in user: you can only ever see your own passkeys.
     return (
         db.query(models.WebAuthnCredential)
         .filter(models.WebAuthnCredential.user_id == current_user.id)
@@ -825,10 +740,6 @@ def delete_my_passkey(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # Filter by id AND owner. Without the user_id condition, any logged-in
-    # user could delete anyone's passkey just by guessing row numbers.
-    # Someone else's passkey gets the same 404 as one that doesn't exist, so
-    # the response never confirms which ids are real.
     passkey = db.query(models.WebAuthnCredential).filter(
         models.WebAuthnCredential.id == passkey_id,
         models.WebAuthnCredential.user_id == current_user.id,
@@ -840,11 +751,6 @@ def delete_my_passkey(
     db.delete(passkey)
     db.commit()
     return {"message": "Passkey removed"}
-#webauthn Manage end
-#end of webauthn
-# PERSONAL ACCESS TOKENS (read-only credentials for AI assistants)
-# These endpoints use get_current_user, not get_current_user_or_token: only a
-# real login session can create, list, or disconnect tokens.
 @app.post("/me/tokens", response_model=schemas.PersonalAccessTokenCreated)
 def create_my_token(
     payload: schemas.PersonalAccessTokenCreate,
@@ -857,8 +763,6 @@ def create_my_token(
 
     now = datetime.now(timezone.utc)
 
-    # Expired tokens are dead weight: clear them out, and don't let them count
-    # against the cap.
     db.query(models.PersonalAccessToken).filter(
         models.PersonalAccessToken.user_id == current_user.id,
         models.PersonalAccessToken.expires_at <= now,
@@ -886,8 +790,6 @@ def create_my_token(
     db.commit()
     db.refresh(pat)
 
-    # The one and only time the plaintext exists. Not a column: it's attached
-    # for the response, same idea as _deck_summary above.
     pat.token = token
     return pat
 
@@ -912,8 +814,6 @@ def disconnect_my_token(
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
-    # Filter by id AND owner. Someone else's token gets the same 404 as one
-    # that doesn't exist, so the response never confirms which ids are real.
     pat = db.query(models.PersonalAccessToken).filter(
         models.PersonalAccessToken.id == token_id,
         models.PersonalAccessToken.user_id == current_user.id,

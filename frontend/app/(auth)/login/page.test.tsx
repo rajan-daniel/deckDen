@@ -46,7 +46,6 @@ describe("LoginPage passkey sign-in", () => {
     render(<LoginPage />);
 
     typeEmail("alice@example.com");
-    // No password typed: the button must not be blocked by the form's required field.
     fireEvent.click(screen.getByRole("button", { name: "Sign in with a passkey" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/"));

@@ -7,11 +7,6 @@ from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 import app.main as main_module
 from app import models
 
-# As in the registration tests: a real assertion can only come from a browser's
-# authenticator, so the success paths replace py_webauthn's parse/verify calls.
-# These tests cover OUR logic - who is being logged in, challenge handling,
-# sign-count bookkeeping, and the session that comes back.
-
 GENERIC_401 = {"detail": "Invalid email or password"}
 STORED_PUBLIC_KEY = b"stored-public-key"
 CRED_ID = bytes_to_base64url(b"cred-bytes-1")
@@ -62,7 +57,6 @@ def _webauthn_env(monkeypatch):
 
 @pytest.fixture
 def passing_verification(monkeypatch):
-    """py_webauthn accepts the assertion. Records the arguments verify was given."""
     calls = []
     monkeypatch.setattr(
         main_module,
@@ -80,7 +74,6 @@ def passing_verification(monkeypatch):
 
 @pytest.fixture
 def failing_verification(monkeypatch):
-    """py_webauthn rejects the assertion. Records how many times it was called."""
     calls = []
     monkeypatch.setattr(
         main_module,
@@ -96,9 +89,6 @@ def failing_verification(monkeypatch):
     return calls
 
 
-# --- login/options ---
-
-
 def test_login_options_for_an_unknown_email_gets_the_generic_401(client):
     resp = _options(client, "nobody@example.com")
 
@@ -109,8 +99,6 @@ def test_login_options_for_an_unknown_email_gets_the_generic_401(client):
 def test_login_options_cannot_tell_an_unknown_email_from_an_account_with_no_passkeys(
     make_user, client
 ):
-    # The whole point: if these two answers ever differ, the endpoint reveals
-    # which emails have accounts.
     make_user(username="alice", email="alice@example.com")
 
     no_passkeys = _options(client, "alice@example.com")
@@ -128,7 +116,7 @@ def test_login_options_needs_no_session_and_lists_only_that_users_passkeys(
     _add_passkey(db_session, alice["id"], CRED_ID)
     _add_passkey(db_session, bob["id"], OTHER_CRED_ID)
 
-    resp = _options(client, "alice@example.com")  # note: no Authorization header
+    resp = _options(client, "alice@example.com")
 
     assert resp.status_code == 200
     assert [c["id"] for c in resp.json()["allowCredentials"]] == [CRED_ID]
@@ -160,11 +148,7 @@ def test_login_options_stores_a_matching_unused_login_challenge(make_user, clien
     assert now < row.expires_at <= now + timedelta(seconds=61)
 
 
-# --- login/verify: rejections (every one must be the same generic 401) ---
-
-
 def test_login_verify_with_an_unreadable_payload_gets_the_generic_401(client):
-    # No fake here: py_webauthn's real parser rejects this.
     resp = client.post("/webauthn/login/verify", json={"id": "garbage"})
 
     assert resp.status_code == 401
@@ -216,9 +200,9 @@ def test_a_challenge_issued_to_another_user_cannot_log_you_in(
     bob, _ = make_user(username="bob", email="bob@example.com")
     _add_passkey(db_session, alice["id"], CRED_ID)
     _add_passkey(db_session, bob["id"], OTHER_CRED_ID)
-    _options(client, "alice@example.com")  # only Alice has a pending challenge
+    _options(client, "alice@example.com")
 
-    resp = _verify(client, OTHER_CRED_ID)  # an assertion for Bob's credential
+    resp = _verify(client, OTHER_CRED_ID)
 
     assert resp.status_code == 401
     assert resp.json() == GENERIC_401
@@ -242,12 +226,8 @@ def test_a_failed_verification_burns_the_challenge_and_changes_nothing(
     stored = _fresh_passkey(db_session, passkey.id)
     assert stored.sign_count == 3
     assert stored.last_used_at is None
-    # The burned challenge can't be retried: verification isn't even attempted again.
     assert retry.status_code == 401
     assert len(failing_verification) == 1
-
-
-# --- login/verify: success ---
 
 
 def test_login_verify_returns_a_session_for_the_credentials_owner(
@@ -284,7 +264,6 @@ def test_login_verify_updates_the_sign_count_and_burns_the_challenge(
     assert stored.last_used_at is not None
     assert _latest_challenge(db_session, alice["id"]).used_at is not None
 
-    # And py_webauthn was handed the right stored values to check against.
     (call,) = passing_verification
     assert call["expected_challenge"] == base64url_to_bytes(stored_challenge)
     assert call["credential_public_key"] == STORED_PUBLIC_KEY

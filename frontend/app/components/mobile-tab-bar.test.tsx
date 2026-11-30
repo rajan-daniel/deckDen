@@ -1,7 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// What the mocked hooks hand back. A test changes these, then renders.
 type TestUser = { id: number; username: string; email: string };
 let user: TestUser | null;
 let isLoading: boolean;
@@ -24,7 +23,6 @@ function renderTabBar() {
   return render(<MobileTabBar />);
 }
 
-// The tab bar is the only <nav aria-label="Main">; its links are the tabs.
 function tabs() {
   return within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
 }
@@ -58,7 +56,6 @@ describe("MobileTabBar", () => {
     });
 
     it("a username with special characters is encoded in its link", () => {
-      // encodeURI leaves "/" and "?" alone, so these also catch the wrong encoder, not just a missing one.
       signIn("a b/c?");
       renderTabBar();
 
@@ -71,7 +68,6 @@ describe("MobileTabBar", () => {
     it("a signed-out visitor doesn't have one", () => {
       renderTabBar();
 
-      // The bar did render (its Log in tab is there), so an empty bar can't pass this.
       expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "My Profile" })).toBeNull();
     });
@@ -83,7 +79,6 @@ describe("MobileTabBar", () => {
     renderTabBar();
 
     expect(screen.getByRole("link", { name: "My Decks" })).toHaveAttribute("aria-current", "page");
-    // Every other tab must be unmarked, so a tab bar that flags all of them can't pass.
     expect(tabs().filter((tab) => tab.hasAttribute("aria-current"))).toHaveLength(1);
   });
 });

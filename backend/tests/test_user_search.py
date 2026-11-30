@@ -73,6 +73,4 @@ def test_union_arena_search_matches_name_or_card_code(client, db_session):
     assert [c["name"] for c in by_name.json()] == ["Monkey D. Luffy"]
     assert by_name.json()[0]["imageUrl"] == "https://x/luffy.png"
     assert [c["name"] for c in by_code.json()] == ["Roronoa Zoro"]
-    # A card with no image should surface as "" rather than null, since the
-    # frontend renders this straight into an <img> src.
     assert by_code.json()[0]["imageUrl"] == ""

@@ -15,13 +15,6 @@ type Props = {
   onClose: () => void;
 };
 
-// Source card art comes back at wildly different native resolutions per
-// game's API (Pokemon's "small" images are much lower-res than Yu-Gi-Oh's),
-// so a plain max-height would leave some games tiny. Pin every card to a
-// fixed target height instead, scaling small source images up, so cards
-// read as a consistent size regardless of game. Yu-Gi-Oh's card frame reads
-// visually "fuller" than the others at the same height, so it gets a
-// slightly shorter target to keep the set feeling uniform.
 const FOCUS_HEIGHT: Record<string, string> = {
   "Yu-Gi-Oh!": "64vh",
 };
@@ -67,15 +60,6 @@ export function CardFocusModal({ card, onClose }: Props) {
         onClick={(e) => e.stopPropagation()}
       >
         {card.imageUrl ? (
-          // Matted frame: a loose padded border around the art instead of
-          // clipping our own corner radius straight over the card's printed
-          // edge — on a tightly-cropped source image (Yu-Gi-Oh's card art
-          // especially) hugging the radius directly to the art cut into the
-          // card's own corners.
-          //
-          // The art box has its final height and shape from the first paint,
-          // so the frame doesn't open as a thin sliver and then grow when the
-          // image arrives: a skeleton holds the space until the picture fades in.
           <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-2.5 shadow-2xl shadow-black/60 max-w-[90vw] max-h-[85vh]">
             <CardImage
               src={card.imageUrl}

@@ -4,8 +4,6 @@ from app import models
 
 
 def _add_passkey(db_session, user_id, credential_id="cred-1"):
-    # Inserted straight into the database: a real passkey can only be created by
-    # a browser's authenticator, and this file tests our endpoints, not that.
     passkey = models.WebAuthnCredential(
         user_id=user_id,
         credential_id=credential_id,
@@ -32,7 +30,6 @@ def test_cannot_delete_another_users_passkey(make_user, client, db_session):
     resp = client.delete(f"/webauthn/credentials/{bobs_passkey.id}", headers=alice_headers)
 
     assert resp.status_code == 404
-    # The real assertion: the request was refused AND nothing was deleted.
     db_session.expire_all()
     assert db_session.get(models.WebAuthnCredential, bobs_passkey.id) is not None
 
@@ -46,8 +43,6 @@ def test_cannot_get_another_users_passkey(make_user, client, db_session):
 
     assert resp.status_code == 200
     returned_ids = [p["id"] for p in resp.json()]
-    # Assert on the CONTENTS: exactly Alice's passkey, and not Bob's.
-    # The real assertion: the request was refused AND nothing was recieved.
     db_session.expire_all()
     assert returned_ids == [alices_passkey.id]
     assert bobs_passkey.id not in returned_ids
@@ -76,7 +71,6 @@ def test_list_passkeys_exposes_only_the_safe_fields(make_user, client, db_sessio
 
     (item,) = resp.json()
     assert set(item) == {"id", "device_label", "created_at", "last_used_at"}
-    # The stored key material must never leave the server.
     assert "not-a-real-key" not in resp.text
     assert "visible-credential-id" not in resp.text
 
@@ -102,7 +96,6 @@ def test_can_delete_your_own_passkey_and_keep_the_others(make_user, client, db_s
     resp = client.delete(f"/webauthn/credentials/{doomed_id}", headers=headers)
 
     assert resp.status_code == 200
-    # Ids captured up front: reading an attribute off a deleted row would raise.
     db_session.expire_all()
     assert db_session.get(models.WebAuthnCredential, doomed_id) is None
     assert db_session.get(models.WebAuthnCredential, kept_id) is not None
@@ -111,7 +104,6 @@ def test_can_delete_your_own_passkey_and_keep_the_others(make_user, client, db_s
 def test_deleting_a_missing_passkey_looks_the_same_as_deleting_someone_elses(
     make_user, client, db_session
 ):
-    # If these two answers differed, the endpoint would reveal which ids exist.
     _, alice_headers = make_user(username="alice", email="alice@example.com")
     bob, _ = make_user(username="bob", email="bob@example.com")
     bobs_passkey = _add_passkey(db_session, bob["id"], "bob-cred")

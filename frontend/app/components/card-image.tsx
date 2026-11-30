@@ -6,28 +6,16 @@ import { DEFAULT_CARD_ASPECT } from "@/lib/games";
 type Props = {
   src: string | null | undefined;
   alt: string;
-  /** CSS aspect-ratio of the frame, e.g. "63 / 88". The frame is this shape from the first paint. */
   aspect?: string;
   className?: string;
   style?: CSSProperties;
-  /** Classes for the <img> itself (object-fit, hover zoom, ...). */
   imgClassName?: string;
-  /** Load right away instead of waiting until the image is near the screen. */
   priority?: boolean;
-  /** Shown when there is no image or it fails to load. Defaults to the card's name. */
   fallback?: ReactNode;
-  /** Extra classes for the fallback's own box (padding, background). */
   fallbackClassName?: string;
-  /** Overlays (badges, buttons, scrims) that sit on top of the image. */
   children?: ReactNode;
 };
 
-// A card picture that never pops in.
-//
-// The frame reserves its final size up front (aspect-ratio), a shimmering
-// skeleton fills it while the file downloads, and the image then fades in on
-// top. State lives in a data attribute on the <img> instead of React state:
-// that avoids a re-render per image, which matters in grids of dozens of cards.
 export function CardImage({
   src,
   alt,
@@ -40,7 +28,6 @@ export function CardImage({
   fallbackClassName = "",
   children,
 }: Props) {
-  // A cached image can finish before React attaches onLoad, so check once on mount.
   const attach = useCallback((img: HTMLImageElement | null) => {
     if (img?.complete) {
       img.dataset.state = img.naturalWidth > 0 ? "loaded" : "error";
@@ -58,8 +45,6 @@ export function CardImage({
     >
       {src ? (
         <>
-          {/* A new src remounts the <img>, so its state starts from "loading" again. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={src}
             ref={attach}

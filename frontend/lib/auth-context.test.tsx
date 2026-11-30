@@ -107,7 +107,6 @@ describe("AuthProvider", () => {
 
     await waitFor(() => expect(screen.getByTestId("user")).toHaveTextContent("alice"));
     expect(localStorage.getItem("token")).toBe("passkey-token");
-    // The only request is the /me lookup that validates the token.
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/me$/);
     expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer passkey-token");
@@ -127,8 +126,6 @@ describe("AuthProvider", () => {
       screen.getByText("login with token").click();
     });
 
-    // Documents current behavior: fetchCurrentUser swallows the failure rather
-    // than throwing, so loginWithToken resolves but no session is established.
     await waitFor(() => expect(localStorage.getItem("token")).toBeNull());
     expect(screen.getByTestId("user")).toHaveTextContent("anonymous");
   });

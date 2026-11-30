@@ -6,12 +6,11 @@
 }
 
 @theme {
-  /* Brand palette: the crimson from the team banner, on charcoal. */
   --color-brand: #c8283c;
-  --color-brand-hi: #e0485b; /* small red text: ~4.9:1 on the page background */
+  --color-brand-hi: #e0485b;
   --color-brand-dk: #8f1d2d;
   --color-brush: #a32a3b;
-  --color-ink: #08080a; /* footer / deepest surfaces */
+  --color-ink: #08080a;
 }
 
 @theme inline {
@@ -38,7 +37,6 @@ body {
   color: white;
 }
 
-/* Slim, unobtrusive scrollbar that still matches the theme */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-neutral-700) transparent;
@@ -60,8 +58,6 @@ body {
 }
 
 @layer components {
-  /* Buttons — each variant repeats the shared base utilities because
-     Tailwind v4 @apply cannot chain one custom component class into another. */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold
       transition-all duration-200 ease-out
@@ -103,7 +99,6 @@ body {
       text-red-300 border border-red-400/30 px-4 py-2 hover:bg-red-500/10 hover:text-red-200;
   }
 
-  /* Inputs */
   .input-field {
     @apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm text-white
       placeholder:text-neutral-500 shadow-sm shadow-black/20
@@ -111,24 +106,17 @@ body {
       focus:outline-none focus:ring-2 focus:ring-brand-hi/40 focus:border-brand-hi;
   }
 
-  /* Fixed-height row reserved for the search bar above the "Add cards" tray.
-     Used a second time as an empty spacer above the "Deck" tray so both trays
-     start at the exact same y-position even though only one column has a
-     search bar under its heading. */
   .search-row {
     @apply relative mb-3 h-[42px];
   }
 
-  /* Surfaces */
   .card-surface {
     @apply bg-neutral-900 rounded-2xl border border-neutral-800 shadow-sm shadow-black/30;
   }
 
-  /* Text */
   .gradient-text {
     @apply text-brand-hi;
   }
-  /* Heavy, extended display type for page titles and tags (Archivo, width axis). */
   .font-display-xl {
     font-family: var(--font-archivo), "Arial Black", Arial, sans-serif;
     font-weight: 900;
@@ -136,11 +124,9 @@ body {
     font-variation-settings: "wdth" 125;
     letter-spacing: -0.01em;
   }
-  /* Small mono labels in the style of the team banner: "010101_01" */
   .mono-tag {
     @apply font-mono text-[11px] tracking-[0.18em] text-brand-hi uppercase;
   }
-  /* Outlined display text (used rotated along the edge of the hero) */
   .outline-text {
     color: transparent;
     -webkit-text-stroke: 1.5px var(--color-brand);
@@ -150,18 +136,15 @@ body {
     transform: rotate(180deg);
   }
 
-  /* Badges */
   .badge {
     @apply inline-flex items-center gap-1 rounded-full border border-neutral-700 bg-neutral-800/80
       px-2.5 py-1 text-xs font-medium text-neutral-300;
   }
-  /* The red label tag from the banner ("TEAM") */
   .badge-accent {
     @apply inline-flex items-center gap-1 rounded-[3px] bg-brand
       px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white;
   }
 
-  /* Halftone dots that fade out toward the edges. Position it with utilities. */
   .halftone {
     background-image: radial-gradient(circle, rgb(255 255 255 / 0.9) 1.4px, transparent 1.6px);
     background-size: 9px 9px;
@@ -169,7 +152,6 @@ body {
     mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
     pointer-events: none;
   }
-  /* The dry-brush swoosh, pre-rendered so the page never runs SVG filters. */
   .brush-bg {
     background-image: url("/brand/brush.png");
     background-repeat: no-repeat;
@@ -177,13 +159,6 @@ body {
     pointer-events: none;
   }
 
-  /* Hoverable grid cards (deck results, search results).
-     A "matted frame" design: the outer tile has its own rounded corners and a
-     small padding gutter, and the image sits in its own inner rounded frame.
-     This keeps the outer border loose/soft instead of hugging the art exactly,
-     and stops the hover zoom from clipping straight through the art's corners.
-     Note: consumers must also add the literal "group" class alongside
-     this one — Tailwind v4's @apply can't pull in the bare group marker. */
   .grid-card {
     @apply relative rounded-2xl border border-neutral-800 bg-neutral-900 p-1.5
       shadow-sm shadow-black/30 transition-all duration-300 ease-out
@@ -197,13 +172,6 @@ body {
       group-hover:scale-[1.04];
   }
 
-  /* Fixed "tray" surface — a permanent recessed slot that cards sit on top of.
-     Both the search-results panel and the deck's card grid(s) render inside a
-     .tray: the background/border/shadow never change based on content, only
-     the .tray-body's contents do (a card grid, or a centered empty message).
-     The body height is FIXED (not min/max) on purpose — adding, searching, or
-     removing cards must only change what's inside the tray, never its size or
-     the surrounding page layout. */
   .tray {
     @apply relative rounded-2xl border border-neutral-800/80 bg-black/20
       shadow-inner shadow-black/60 p-3;
@@ -215,15 +183,11 @@ body {
     @apply h-[14rem] overflow-y-auto pr-1;
   }
 
-  /* Quantity pill for stacked duplicate cards in a grid-card */
   .qty-badge {
     @apply absolute top-1 left-1 z-10 rounded-full bg-brand
       px-2 py-0.5 text-[11px] font-bold text-white shadow-md shadow-black/40;
   }
 
-  /* "Add to Main/Extra deck" pills on Yu-Gi-Oh! search results — same pill
-     shape/weight/shadow language as .qty-badge. Red is the brand color now, so
-     the two targets are told apart by red (Main) versus white (Extra). */
   .pill-btn-main {
     @apply rounded-full px-2.5 py-1 text-[11px] font-bold text-white
       shadow-md shadow-black/40 transition-all duration-150
@@ -237,12 +201,6 @@ body {
       hover:-translate-y-0.5 hover:bg-white hover:shadow-lg hover:shadow-white/20;
   }
 
-  /* Poster-style deck tile for deck-listing pages (Browse Decks, etc).
-     Full-bleed card art on top with floating chips, name + owner below —
-     distinct from .grid-card, which is sized for a dense grid of individual
-     trading cards rather than one hero image per deck.
-     Note: consumers must also add the literal "group" class alongside this
-     one — Tailwind v4's @apply can't pull in the bare group marker. */
   .deck-card {
     @apply relative flex flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900
       shadow-sm shadow-black/30 transition-all duration-300 ease-out
@@ -272,9 +230,6 @@ body {
       text-[11px] font-bold text-white;
   }
 
-  /* Zoom/focus trigger shown on a grid-card's hover overlay — enlarges the
-     card so its text is readable. Sits bottom-right so it never collides
-     with the top-left qty-badge or top-right remove button. */
   .zoom-btn {
     @apply absolute bottom-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full
       bg-white/95 text-neutral-700 shadow-md opacity-0 scale-90
@@ -283,7 +238,6 @@ body {
       group-hover:opacity-100 group-hover:scale-100;
   }
 
-  /* Site footer */
   .footer-heading {
     @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-hi mb-4;
   }
@@ -291,10 +245,6 @@ body {
     @apply text-sm text-neutral-400 hover:text-white transition-colors;
   }
 
-  /* Shared prose styling for the static content pages (About, Contact,
-     Privacy, Terms) — plain semantic markup (h2/h3/p/ul) styled once here
-     so all four read as one uniform "document" instead of each page
-     hand-rolling its own heading/paragraph spacing. */
   .legal-content h2 {
     @apply text-lg font-semibold text-white mt-10 mb-3 first:mt-0;
   }
@@ -341,20 +291,6 @@ body {
   }
 }
 
-/* ==========================================================================
-   Motion
-   Everything here animates only opacity and transform (and the individual
-   transform properties), so it runs on the compositor and never shifts
-   layout.
-
-   Reduced motion: visitors who ask for it keep the fades but lose the
-   movement (slides, parallax, drifting, sweeping). That follows the usual
-   guidance: it is travel and scale that cause trouble, not a gentle fade, and
-   it keeps the page feeling finished rather than switched off. Each effect
-   below is written fade-first, with the movement added only inside
-   prefers-reduced-motion: no-preference.
-   ========================================================================== */
-
 :root {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
@@ -370,17 +306,12 @@ body {
   }
 }
 
-/* ---- Skeletons and card images -----------------------------------------
-   In the components layer so ordinary utility classes can still override them. */
-
 @layer components {
   .skeleton {
     position: relative;
     overflow: hidden;
     background-color: #16161b;
   }
-  /* A highlight over the placeholder. By default it breathes (opacity only);
-     with motion allowed it sweeps across instead. */
   .skeleton::after {
     content: "";
     position: absolute;
@@ -390,7 +321,6 @@ body {
     pointer-events: none;
   }
 
-  /* The image fills the frame the card reserved, and fades in once it has loaded. */
   .card-image-img {
     position: absolute;
     inset: 0;
@@ -415,7 +345,6 @@ body {
     text-align: center;
     background: #101014;
   }
-  /* Once the picture is settled there is nothing left to shimmer. */
   .card-image:has(> .card-image-img[data-state="loaded"])::after,
   .card-image:has(> .card-image-img[data-state="error"])::after {
     animation: none;
@@ -437,7 +366,6 @@ body {
   }
 }
 
-/* ---- Entrances on load: fade by default, rise/slide with motion allowed ---- */
 .tile-in {
   animation: fade-in 0.4s ease-out backwards;
   animation-delay: calc(min(var(--i, 0), 11) * 30ms);
@@ -445,9 +373,6 @@ body {
 .modal-pop {
   animation: fade-in 0.3s ease-out both;
 }
-/* Route changes: remounted by app/template.tsx on every navigation. The
-   animation holds no transform afterwards, so fixed-position children (the
-   card zoom modal) still position against the viewport. */
 .page-enter {
   animation: fade-in 0.3s ease-out backwards;
 }
@@ -455,7 +380,6 @@ body {
   animation: fade-in 0.8s ease-out both;
   animation-delay: var(--d, 0ms);
 }
-/* Each headline line stands on its own whether or not it moves. */
 .line-mask {
   display: block;
 }
@@ -522,10 +446,6 @@ body {
   }
 }
 
-/* ---- Scroll reveal ------------------------------------------------------
-   <ScrollReveal /> marks elements that start below the fold as hidden and
-   flips them to "shown" as they scroll into view. Anything already on screen
-   (or on a page without JavaScript) is simply visible. */
 [data-reveal] {
   transition:
     opacity 0.9s var(--ease-out-expo),
@@ -542,7 +462,6 @@ body {
 [data-reveal="fan"] {
   transition-delay: calc(var(--i, 0) * 130ms + var(--reveal-delay, 0ms));
 }
-/* A group whose children arrive one after another (set --i on each child). */
 [data-reveal="stagger"] > * {
   transition:
     opacity 0.8s var(--ease-out-expo),
@@ -552,7 +471,6 @@ body {
 [data-reveal="stagger"][data-reveal-state="hidden"] > * {
   opacity: 0;
 }
-/* An icon badge that eases in after its item arrives. */
 .reveal-pop {
   transition: scale 0.9s var(--ease-spring) calc(var(--i, 0) * var(--stagger, 90ms) + 0.18s);
 }
@@ -608,8 +526,6 @@ body {
     animation-duration: 0.95s;
     animation-timing-function: var(--ease-out-expo);
   }
-  /* A headline line that slides up out of a mask. The padding and negative
-     margin give descenders and tall capitals room inside the clip. */
   .line-mask {
     overflow: hidden;
     padding-block: 0.12em;
@@ -626,7 +542,6 @@ body {
     animation-delay: var(--d, 0ms);
   }
 
-  /* Movement for the reveals. */
   [data-reveal="up"][data-reveal-state="hidden"] {
     transform: translate3d(0, 32px, 0);
   }
@@ -642,9 +557,6 @@ body {
   [data-reveal="scale"][data-reveal-state="hidden"] {
     transform: translate3d(0, 28px, 0) scale(0.94);
   }
-  /* Cards that fan out from a stack: they animate the individual rotate,
-     translate and scale properties, so they start from the stacked pose and
-     settle into whatever rotation their own classes give them. */
   [data-reveal="fan"][data-reveal-state="hidden"] {
     rotate: 0deg;
     translate: 0 3rem;
@@ -653,7 +565,6 @@ body {
   [data-reveal="stagger"][data-reveal-state="hidden"] > * {
     transform: translate3d(0, 22px, 0);
   }
-  /* A progress bar that fills when its section is revealed. */
   .reveal-bar {
     transform-origin: left center;
     transition: transform 1.4s var(--ease-out-expo) 0.35s;
@@ -666,15 +577,11 @@ body {
   }
 }
 
-/* ---- Scroll-linked effects: progressive enhancement. Browsers without
-   scroll-driven animations (animation-timeline) just show everything still. */
 .scroll-progress {
   display: none;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Slow drift for backdrops: moves a little less than the page scrolls.
-       Strength is --parallax, as a percentage of the element's own height. */
     .parallax {
       animation: parallax-shift linear both;
       animation-timeline: view();
@@ -712,13 +619,6 @@ body {
 }
 
 
-/* ---- AI chat demo (app/components/chat-demo.tsx) ----
-   Every part is in the markup all the time, so the card never changes size and
-   the finished conversation shows without JavaScript. The script arms the card
-   (data-armed), which hides the parts, then reveals them in order by adding
-   names to data-reached. Fades only by default; movement and looping motion
-   (bouncing dots, the spinner, the press of the send button) are added for
-   visitors who allow motion, and pulses stand in for them otherwise. */
 @keyframes chat-caret {
   50% {
     opacity: 0;
@@ -783,8 +683,6 @@ body {
   display: none;
 }
 
-/* The words are always laid out, so the paragraph is its final size from the
-   start and nothing reflows as they arrive. */
 .chat [data-word] {
   position: relative;
   display: inline-block;
@@ -804,7 +702,6 @@ body {
   animation: chat-caret 1s steps(1) infinite;
 }
 
-/* The tool call's result slides open once the call finishes. */
 .chat .chat-result {
   display: inline-grid;
   grid-template-columns: 1fr;
@@ -818,7 +715,6 @@ body {
   white-space: nowrap;
 }
 
-/* ---- armed: nothing is shown until the script reaches it ---- */
 .chat[data-armed] [data-part="user"],
 .chat[data-armed] [data-part="chip"],
 .chat[data-armed] [data-part="follow"] .chat-follow,
@@ -850,17 +746,13 @@ body {
   transition-delay: calc(var(--i, 0) * 110ms);
 }
 
-/* Thinking dots live between "thinking" and the tool call. */
 .chat[data-reached~="thinking"]:not([data-reached~="tool"]) [data-part="dots"] {
   opacity: 1;
 }
-/* The spinner turns while the tool runs, then the check takes its place. */
 .chat[data-reached~="tool"]:not([data-reached~="toolDone"]) [data-part="spin"] {
   opacity: 1;
 }
 
-/* The message box: placeholder, then typed text with a caret, then a send
-   button that lights up while there is something to send. */
 .chat[data-reached~="typing"]:not([data-reached~="user"]) [data-part="placeholder"] {
   display: none;
 }
@@ -924,7 +816,6 @@ body {
   .chat .chat-send[data-pressed] {
     transform: scale(0.84);
   }
-  /* While Claude is working, its avatar gives off a slow ring. */
   .chat[data-reached~="thinking"]:not([data-reached~="done"]) .chat-avatar {
     animation: chat-ring 1.5s ease-out infinite;
   }

@@ -26,7 +26,6 @@ const UNREADABLE_MESSAGE =
   "DeckDen sent a reply this server couldn't read. If it keeps happening, update the DeckDen MCP server.";
 
 export function createClient(config: Config, fetchImpl: typeof fetch = fetch) {
-  // Turns whatever fetch (or reading a body) threw into an ApiError.
   function toApiError(error: unknown): ApiError {
     const origin = new URL(config.apiUrl).origin;
     if (error instanceof Error && error.name === "TimeoutError") {
@@ -38,7 +37,6 @@ export function createClient(config: Config, fetchImpl: typeof fetch = fetch) {
     return new ApiError("network", `Couldn't reach DeckDen at ${origin}.`);
   }
 
-  // Sends an authenticated GET. Handles the errors every endpoint shares.
   async function request(path: string): Promise<Response> {
     let response: Response;
     try {
@@ -67,8 +65,6 @@ export function createClient(config: Config, fetchImpl: typeof fetch = fetch) {
     return response;
   }
 
-  // Checks the status is OK, reads the body and checks its shape.
-  // Anything else becomes an ApiError.
   async function readBody<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
     if (!response.ok) {
       throw new ApiError(

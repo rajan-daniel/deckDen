@@ -14,7 +14,6 @@ type AccessToken = {
   expires_at: string;
 };
 
-// What POST /me/tokens returns: the one and only time the plaintext exists.
 type CreatedAccessToken = AccessToken & { token: string };
 
 function isExpired(iso: string) {
@@ -30,13 +29,9 @@ export function AccessTokenSettings({ token }: { token: string | null }) {
   const [removingId, setRemovingId] = useState<number | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
-  // The plaintext token lives ONLY here, in memory. It is never written to
-  // localStorage, the URL, or anywhere else, so reloading or leaving the page
-  // loses it for good. That is the "shown once" promise.
   const [newToken, setNewToken] = useState<string | null>(null);
 
   useEffect(() => {
-    // Guard against a stale response landing after unmount or a token change.
     let cancelled = false;
     apiFetch<AccessToken[]>("/me/tokens", { token })
       .then((list) => {
@@ -69,7 +64,6 @@ export function AccessTokenSettings({ token }: { token: string | null }) {
         token,
         body: { name: trimmed },
       });
-      // Split the secret off: only the summary goes into the list.
       const { token: plaintext, ...summary } = created;
       setNewToken(plaintext);
       setTokens((prev) => [summary, ...(prev ?? [])]);

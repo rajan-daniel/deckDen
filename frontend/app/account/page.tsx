@@ -25,7 +25,6 @@ function PasskeySettings({ token }: { token: string | null }) {
   const [isAdding, setIsAdding] = useState(false);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [removingId, setRemovingId] = useState<number | null>(null);
-  // Browser-only capability: server snapshot is `true` so SSR and first paint match.
   const supported = useSyncExternalStore(
     () => () => {},
     browserSupportsWebAuthn,
@@ -38,7 +37,6 @@ function PasskeySettings({ token }: { token: string | null }) {
   }, [token]);
 
   useEffect(() => {
-    // Guard against a stale response landing after unmount or a token change.
     let cancelled = false;
     apiFetch<Passkey[]>("/webauthn/credentials", { token })
       .then((list) => {

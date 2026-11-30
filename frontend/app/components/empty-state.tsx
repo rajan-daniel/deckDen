@@ -52,9 +52,6 @@ export function ZoomIcon({ className }: { className?: string }) {
   );
 }
 
-/* Content only — no background/border of its own. Meant to sit centered
-   inside a .tray-body so the tray's surface stays constant whether it's
-   showing this placeholder or a full grid of cards. */
 export function EmptyState({ title, icon }: Props) {
   return (
     <div className="flex flex-col items-center gap-2 text-center px-6">

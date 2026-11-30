@@ -1,19 +1,3 @@
-"""Populates the union_arena_cards table from the official Union Arena TCG
-card list (unionarena-tcg.com). No public API exists for this game — that's
-exactly why this table exists — so this scrapes the same public,
-server-rendered card list page a visitor's browser would load. Nothing here
-is behind auth, and the site has no robots.txt restricting it.
-
-This is a one-off/re-runnable maintenance script, not part of the live app.
-Run it manually whenever you want to (re-)populate the database — the
-initial run, or again whenever a new set releases. It's always safe to
-re-run: every card is upserted by its card_code, so running it twice never
-creates duplicates, and existing rows just get refreshed.
-
-Usage (from the host machine, with the stack running via docker compose):
-    docker exec -it deckden-api python -m app.scripts.import_union_arena
-"""
-
 import time
 from urllib.parse import urljoin, urlparse, parse_qs
 
@@ -36,9 +20,6 @@ REQUEST_DELAY_SECONDS = 0.3
 
 
 def discover_series(client: httpx.Client) -> list[tuple[str, str]]:
-    """Reads the "series" dropdown on the card list page instead of using a
-    hardcoded set list, so a newly-released set gets picked up automatically
-    the next time this script runs."""
     resp = client.get(CARD_LIST_URL, headers=HEADERS, timeout=15)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -72,7 +53,6 @@ def parse_cards(html_text: str) -> list[dict]:
         if not card_code or not image_url:
             continue
 
-        # alt text is "{card_code} {name}" — strip the code back off.
         if alt_text.startswith(card_code):
             name = alt_text[len(card_code):].strip()
         else:

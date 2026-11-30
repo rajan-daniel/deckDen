@@ -32,8 +32,6 @@ export function Nav() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserResult[]>([]);
 
-  // The bar starts light and settles into a solid, shadowed one once the page
-  // scrolls. A data attribute (not state) so scrolling never re-renders the nav.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = navRef.current;
@@ -95,7 +93,6 @@ export function Nav() {
     >
       <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 py-3.5 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo.svg" alt="" className="h-8 w-8" />
           <span className="font-display-xl text-[1.05rem] uppercase tracking-[0.08em] text-white">
             DeckDen

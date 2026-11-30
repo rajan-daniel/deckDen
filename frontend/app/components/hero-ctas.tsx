@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 
-// The home page is static, so it can't know who is signed in. This little
-// client piece swaps the calls to action once the session has loaded.
 export function HeroCtas({ single = false }: { single?: boolean }) {
   const { user, isLoading } = useAuth();
   const signedIn = !isLoading && !!user;

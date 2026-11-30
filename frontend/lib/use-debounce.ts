@@ -10,8 +10,6 @@ export function useDebounce<T>(value: T, delayMs: number): T {
       setDebouncedValue(value);
     }, delayMs);
 
-    // Cleanup: if `value` changes again before the timer fires,
-    // cancel the pending timeout so it doesn't overwrite with stale data
     return () => clearTimeout(timer);
   }, [value, delayMs]);
 

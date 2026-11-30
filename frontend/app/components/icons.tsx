@@ -1,5 +1,3 @@
-// Small stroke icons shared by the nav, tab bar and marketing sections.
-// All drawn on a 24x24 grid and colored with currentColor.
 const PATHS = {
   search: (
     <>

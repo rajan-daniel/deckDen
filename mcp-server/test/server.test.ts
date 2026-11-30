@@ -39,7 +39,6 @@ const deck = {
   ],
 };
 
-// The parts of a reply these tests read.
 type Reply = {
   result?: {
     tools?: {
@@ -63,8 +62,6 @@ afterEach(async () => {
   }
 });
 
-// Runs the real server (real SDK, real input checks) over an in-memory pipe and
-// speaks raw JSON-RPC to it, the way a host such as Claude Desktop would.
 async function startServer(client: DeckClient) {
   const server = createServer(client);
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
@@ -169,8 +166,6 @@ describe("tools/call", () => {
   });
 });
 
-// What the model receives when it sends a bad deck_id. The SDK checks the input before
-// our handler runs, so the client must never be called. These are the SDK's exact words.
 describe("an invalid deck_id", () => {
   const PREFIX = "Input validation error: Invalid arguments for tool get_deck: deck_id: ";
 

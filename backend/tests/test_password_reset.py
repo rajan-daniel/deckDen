@@ -8,9 +8,6 @@ from app import models
 
 @pytest.fixture
 def sent_emails(monkeypatch):
-    """Replaces the real Resend call with something that just records what
-    would have been sent, so tests can grab the reset token without needing
-    a real inbox or a RESEND_API_KEY."""
     calls = []
     monkeypatch.setattr(
         main_module.email_service,
@@ -39,8 +36,6 @@ def test_request_reset_for_unknown_email_gives_identical_response_and_sends_noth
     sent_emails.clear()
     unknown_resp = client.post("/password-reset/request", json={"email": "nobody@example.com"})
 
-    # Response body must be identical either way, or an attacker could use
-    # this endpoint to check which emails are registered.
     assert unknown_resp.status_code == known_resp.status_code
     assert unknown_resp.json() == known_resp.json()
     assert sent_emails == []
@@ -91,9 +86,6 @@ def test_confirm_reset_with_expired_token_rejected(make_user, client, sent_email
     make_user(email="alice@example.com", password="original-pw")
     client.post("/password-reset/request", json={"email": "alice@example.com"})
 
-    # Backdate the token's expiry directly in the DB - there's no API
-    # surface for this, so it's the one place a test reaches past the
-    # HTTP layer into storage.
     reset_token = db_session.query(models.PasswordResetToken).first()
     reset_token.expires_at = datetime.now(timezone.utc) - timedelta(minutes=1)
     db_session.commit()

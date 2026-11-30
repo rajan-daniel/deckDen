@@ -31,7 +31,6 @@ describe("loadConfig", () => {
     expect(load).toThrow(ConfigError);
     expect(load).toThrow("DECKDEN_API_URL is not set.");
   });
-  //TOKEN TESTS
   it("rejects a missing token", () => {
     const load = () =>
       loadConfig({ DECKDEN_API_URL: "https://api.example.com" });
@@ -72,7 +71,6 @@ describe("loadConfig", () => {
     expect(load).toThrow(message);
   });
 
-  //URL TESTS
   const HTTPS_ONLY = "DECKDEN_API_URL must start with https://";
   const INVALID_URL = "DECKDEN_API_URL is not a valid URL.";
   const URL_WHITESPACE =
@@ -120,9 +118,7 @@ describe("loadConfig", () => {
   });
 });
 
-//TOKEN LEAK TEST
 describe("config errors never leak the token", () => {
-  // The "dd_pat_" prefix is public. Only the random part after it is secret.
   const SECRET_BODY = "Zq9Xv7KpL2mW";
   const SECRET = `dd_pat_${SECRET_BODY}`;
   const WINDOW = 6;
@@ -137,8 +133,6 @@ describe("config errors never leak the token", () => {
     throw new Error("expected loadConfig to throw, but it did not");
   }
 
-  // The whole secret, plus every WINDOW-long piece of its random part,
-  // so a partial leak is caught too.
   function leakedPieces(message: string): string[] {
     const pieces = [SECRET];
     for (let i = 0; i + WINDOW <= SECRET_BODY.length; i++) {

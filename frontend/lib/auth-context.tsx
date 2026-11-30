@@ -49,8 +49,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // The one place a session gets established, whichever sign-in method
-  // produced the token (password or passkey).
   async function loginWithToken(newToken: string) {
     localStorage.setItem("token", newToken);
     setToken(newToken);

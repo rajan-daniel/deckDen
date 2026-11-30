@@ -35,7 +35,6 @@ export async function apiFetch<T>(path: string, options: ApiOptions = {}): Promi
       const errorData = await res.json();
       detail = errorData.detail ?? detail;
     } catch {
-      // response wasn't JSON, keep default message
     }
     throw new ApiError(res.status, detail);
   }

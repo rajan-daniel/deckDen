@@ -54,27 +54,10 @@ export default function DeckDetailPage() {
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
-  // Auth token resolves asynchronously from localStorage on mount, so this
-  // can fire once with token=null (401 -> falls back to the public route,
-  // which 404s for a private deck) and again once the token lands. Track
-  // which call is newest so a slower, stale attempt can't overwrite a
-  // faster, correct one's state after the fact.
   const requestIdRef = useRef(0);
 
-  // Kept in sync with `deck` state, but readable synchronously mid-render —
-  // handleSelectCard needs the *current* card list at the moment each queued
-  // add actually runs, not whatever was captured in the closure when the
-  // click happened.
   const deckRef = useRef<Deck | null>(null);
 
-  // Spam-clicking "+ Main" fires handleSelectCard many times before the
-  // first request's loadDeck() ever resolves, so every one of those calls
-  // would otherwise decide independently "this card isn't in the deck yet"
-  // and each create its own row instead of one row incrementing. Chaining
-  // every call onto this promise forces them to run one at a time — each
-  // one waits for the previous add *and* its follow-up loadDeck() to fully
-  // finish before it looks at deckRef.current, so it always sees the result
-  // of the click before it, not a stale snapshot.
   const addCardChainRef = useRef<Promise<void>>(Promise.resolve());
 
   async function loadDeck() {
@@ -112,7 +95,6 @@ export default function DeckDetailPage() {
     card: { name: string; externalId: string; imageUrl: string },
     section?: DeckSection,
   ) {
-    // Enqueue rather than run immediately — see addCardChainRef above.
     addCardChainRef.current = addCardChainRef.current.then(() =>
       addCardToDeck(card, section),
     );
@@ -198,10 +180,6 @@ export default function DeckDetailPage() {
 
   const isOwner = user?.id === deck.owner_id;
 
-  // Every add/remove already saves instantly — this button doesn't persist
-  // anything new. It exists purely because people instinctively look for a
-  // "done" action after editing, so it gives that closure (brief confirmation,
-  // then back to the deck list) instead of leaving them stranded on the page.
   function handleDone() {
     setJustSaved(true);
     setTimeout(() => router.push("/decks/mine"), 600);
@@ -320,7 +298,6 @@ export default function DeckDetailPage() {
 
       <div className="w-full max-w-7xl mx-auto mt-10 px-4 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-          {/* LEFT: search + results grid (owner only) */}
           {isOwner && (
             <div>
               <h2 className="text-lg font-medium mb-3">Add cards</h2>
@@ -329,13 +306,11 @@ export default function DeckDetailPage() {
             </div>
           )}
 
-          {/* RIGHT: current deck as an image grid */}
           <div>
             <h2 className="text-lg font-medium mb-3">
               Deck{" "}
               <span className="text-neutral-400 font-normal">({cardCount})</span>
             </h2>
-            {/* Matches the search bar's footprint on the left so both trays start at the same y-position */}
             {isOwner && <div className="search-row" aria-hidden="true" />}
 
             {isYugioh ? (

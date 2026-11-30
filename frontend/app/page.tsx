@@ -19,9 +19,6 @@ import {
   staggerGap,
 } from "@/lib/motion";
 
-// The AI section's Learn more goes to the MCP server's README: what it needs (it
-// runs on your own computer) and how to set it up with Claude Desktop. The banner's
-// Learn more only scrolls to that section.
 const MCP_GUIDE = "https://github.com/rajan-daniel/deckDen/blob/main/mcp-server/README.md";
 
 const TRUST: { icon: IconName; title: string; body: string }[] = [
@@ -47,10 +44,6 @@ const TRUST: { icon: IconName; title: string; body: string }[] = [
   },
 ];
 
-// Each section below follows the same recipe: the backdrop drifts with the
-// scroll (.parallax), the copy arrives as a staggered group, and the product
-// shot slides in from the side it is anchored to. <ScrollReveal /> flips the
-// data-reveal elements on as they enter the viewport.
 export default function Home() {
   return (
     <div className="flex flex-1 flex-col">
@@ -65,7 +58,6 @@ export default function Home() {
         </a>
       </div>
 
-      {/* HERO: plays once on load, in a deliberate order. */}
       <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#101014] to-background">
         <div
           aria-hidden
@@ -102,7 +94,6 @@ export default function Home() {
           "right-[10%] top-[44%]",
           "right-[30%] top-[60%]",
         ].map((pos, i) => (
-          // Slow, out-of-step drifting keeps the backdrop alive without pulling focus.
           <span
             key={pos}
             aria-hidden
@@ -148,7 +139,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* DECK TOOLS */}
       <section className="relative overflow-hidden bg-gradient-to-b from-background to-[#14090c]">
         <div
           aria-hidden
@@ -184,7 +174,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* GAMES */}
       <section className="relative overflow-hidden bg-gradient-to-r from-[#7d1626] to-brand">
         <div
           aria-hidden
@@ -218,7 +207,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* PROFILES */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#050506] via-[#17141a] to-[#3a2a31]">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 pt-24 lg:grid-cols-2 lg:pt-28">
           <div data-reveal="stagger" className="pb-4 lg:pb-24">
@@ -254,7 +242,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TRUST */}
       <section className="relative overflow-hidden bg-[#140c0e]">
         <div aria-hidden className="halftone absolute inset-0 opacity-[0.05]" />
         <div className="relative mx-auto max-w-7xl px-6 py-24 text-center lg:py-28">
@@ -282,7 +269,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* AI ASSISTANTS */}
       <section id="ai" className="relative isolate overflow-hidden bg-brand">
         <div
           aria-hidden
@@ -335,7 +321,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CLOSING CTA */}
       <section className="relative isolate overflow-hidden bg-ink">
         <div
           aria-hidden

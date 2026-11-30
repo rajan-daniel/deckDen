@@ -15,8 +15,6 @@ type Props = {
   onSelectCard: (card: NormalizedCard, section?: DeckSection) => void;
 };
 
-// How many placeholder tiles to show while a search is in flight: enough to
-// fill the tray, so results replace them without the grid changing shape.
 const SKELETON_TILES = 12;
 
 export function CardSearch({ game, onSelectCard }: Props) {

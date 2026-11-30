@@ -3,10 +3,8 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 
-// The compiled server, run the way a host such as Claude Desktop runs it.
 const ENTRY = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 
-// Made-up values. The token is not real, and nothing here reaches the network.
 const FAKE_TOKEN = "dd_pat_smoke-test-not-a-real-token";
 const FAKE_ENV = { DECKDEN_API_URL: "http://localhost:9", DECKDEN_TOKEN: FAKE_TOKEN };
 
@@ -20,17 +18,13 @@ afterEach(() => {
   }
 });
 
-// Starts the built server as a separate process and talks JSON-RPC to it over stdio.
 function startBuiltServer(env: Record<string, string>) {
-  // Fails every test with this message. A missing build must never be skipped quietly.
   if (!existsSync(ENTRY)) {
     throw new Error(
       `The built server is missing (${ENTRY}). Run "npm run build" first. "npm test" does this for you.`,
     );
   }
 
-  // The env is the parent's with our made-up values on top, so a real token
-  // in the developer's shell can never reach this process.
   const child = spawn(process.execPath, [ENTRY], {
     env: { ...process.env, ...env },
     windowsHide: true,
@@ -46,7 +40,6 @@ function startBuiltServer(env: Record<string, string>) {
   child.stdout.setEncoding("utf8");
   child.stdout.on("data", (chunk: string) => {
     stdoutText += chunk;
-    // Messages are one JSON object per line.
     const lines = stdoutText.split("\n");
     stdoutText = lines.pop()!;
     for (const line of lines) {
@@ -114,7 +107,6 @@ describe("the built server", () => {
     const server = startBuiltServer(FAKE_ENV);
     await handshake(server);
     await server.request("tools/list", {});
-    // A bad id is rejected before any API call, so this needs no network either.
     await server.request("tools/call", { name: "get_deck", arguments: { deck_id: "abc" } });
 
     expect(server.notJson).toEqual([]);

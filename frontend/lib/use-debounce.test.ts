@@ -56,8 +56,6 @@ describe("useDebounce", () => {
     act(() => {
       vi.advanceTimersByTime(200);
     });
-    // 400ms have passed in total, but "b" never sat still for a full 300ms
-    // window - only "c" did, so "b" should never have been emitted.
     expect(result.current).toBe("a");
 
     act(() => {

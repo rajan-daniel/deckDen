@@ -3,7 +3,6 @@ import { ApiError, createClient } from "../src/client.js";
 
 const config = { apiUrl: "https://api.example.com", token: "dd_pat_abc123" };
 
-// A fake fetch that answers every request with the given status and JSON body.
 function fakeFetch(status: number, body: unknown) {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit) =>
@@ -14,7 +13,6 @@ function fakeFetch(status: number, body: unknown) {
   );
 }
 
-// A fake fetch that fails the way a real one does when it gets no response.
 function networkDownFetch() {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> => {
@@ -23,7 +21,6 @@ function networkDownFetch() {
   );
 }
 
-// A fake fetch that fails the way a real one does when AbortSignal.timeout fires.
 function timedOutFetch() {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> => {
@@ -32,7 +29,6 @@ function timedOutFetch() {
   );
 }
 
-// A fake fetch that answers with plain text instead of JSON.
 function textFetch(status: number, text: string) {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> =>
@@ -40,7 +36,6 @@ function textFetch(status: number, text: string) {
   );
 }
 
-// A fake fetch whose headers arrive fine but whose body fails while it is read.
 function brokenBodyFetch(error: Error) {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> =>
@@ -55,7 +50,6 @@ function brokenBodyFetch(error: Error) {
   );
 }
 
-// A fake fetch for a status that only a misbehaving server sends (new Response refuses 600+).
 function oddStatusFetch(status: number) {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> => {
@@ -67,7 +61,6 @@ function oddStatusFetch(status: number) {
   );
 }
 
-// A fake fetch that fails with exactly the error it is given.
 function rejectingFetch(error: Error) {
   return vi.fn(
     async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> => {
@@ -92,7 +85,6 @@ describe("listMyDecks", () => {
   });
 });
 
-// What the backend really sends for GET /me/decks (DeckSummaryResponse).
 const rawSummary = {
   id: 7,
   name: "Bleach Aggro",
@@ -128,7 +120,6 @@ describe("listMyDecks results", () => {
   });
 });
 
-// What the backend really sends for GET /me/decks/{id} (DeckWithCardsResponse).
 const rawDeck = {
   id: 7,
   name: "Bleach Aggro",
@@ -284,7 +275,6 @@ describe("errors", () => {
     },
   );
 
-  // The API URL has a path here so the message can only pass by naming the host alone.
   const apiUrlWithPath = { ...config, apiUrl: "https://api.example.com/deckden" };
 
   it("listMyDecks turns a network failure into a network ApiError that names the host", async () => {
@@ -438,14 +428,11 @@ describe("errors", () => {
   });
 
   describe("errors never leak the token", () => {
-    // The "dd_pat_" prefix is public. Only the random part after it is secret.
     const SECRET_BODY = "Zq9Xv7KpL2mW";
     const SECRET = `dd_pat_${SECRET_BODY}`;
     const WINDOW = 6;
     const secretConfig = { apiUrl: "https://api.example.com", token: SECRET };
 
-    // The whole secret, plus every WINDOW-long piece of its random part,
-    // so a partial leak is caught too.
     function leakedPieces(text: string): string[] {
       const pieces = [SECRET];
       for (let i = 0; i + WINDOW <= SECRET_BODY.length; i++) {
@@ -460,7 +447,6 @@ describe("errors", () => {
       expect(leakedPieces("DeckDen didn't accept the token.")).toEqual([]);
     });
 
-    // Every failure is built so that the body or the original error carries the secret.
     const cases: Array<[string, typeof fetch]> = [
       ["a 401 whose body echoes the token", fakeFetch(401, { detail: `Invalid ${SECRET}` })],
       ["a 404 whose body echoes the token", fakeFetch(404, { detail: `Missing ${SECRET}` })],

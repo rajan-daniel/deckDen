@@ -18,18 +18,15 @@ export type DeckSummary = {
 
 type Props = {
   deck: DeckSummary;
-  /** Position in the grid. Staggers the entrance so tiles settle in one after another. */
   index?: number;
 };
 
 export function DeckCard({ deck, index = 0 }: Props) {
-  // Shown for decks with no cards yet, and if the preview picture fails to load.
   const fallback = (
     <div
       className={`flex h-full w-full items-center justify-center ${GAME_ACCENT[deck.game] ?? "bg-gradient-to-br from-neutral-800 to-neutral-900"}`}
     >
       {GAME_LOGO[deck.game] ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={GAME_LOGO[deck.game]}
           alt=""

@@ -10,7 +10,6 @@ function frame(container: HTMLElement) {
 
 describe("CardImage", () => {
   afterEach(() => {
-    // The cached-image test patches the prototype; always put it back.
     delete (HTMLImageElement.prototype as { complete?: boolean }).complete;
     delete (HTMLImageElement.prototype as { naturalWidth?: number }).naturalWidth;
   });
@@ -18,8 +17,6 @@ describe("CardImage", () => {
   it("reserves the card's shape before the image has loaded", () => {
     const { container } = render(<CardImage src="/a.png" alt="Dark Magician" aspect="59 / 86" />);
 
-    // The frame is already the right size and shows a skeleton, so nothing
-    // jumps when the picture arrives.
     expect(frame(container).style.aspectRatio).toBe("59 / 86");
     expect(frame(container)).toHaveClass("skeleton");
     expect(screen.getByAltText("Dark Magician")).toHaveAttribute("data-state", "loading");
@@ -46,8 +43,6 @@ describe("CardImage", () => {
     fireEvent.error(img);
 
     expect(img).toHaveAttribute("data-state", "error");
-    // The fallback sits right after the <img> and is only displayed while the
-    // image is in the error state (the peer-data-[state=error] rule).
     const fallback = img.nextElementSibling as HTMLElement;
     expect(img).toHaveClass("peer");
     expect(fallback).toHaveClass("card-image-fallback", "hidden", "peer-data-[state=error]:flex");
@@ -75,14 +70,11 @@ describe("CardImage", () => {
 
     rerender(<CardImage src="/b.png" alt="Levi" />);
 
-    // A new picture is a new element, so the old "loaded" state can't carry over
-    // and leave the new one invisible-but-marked-ready, or the other way round.
     expect(screen.getByAltText("Levi")).toHaveAttribute("src", "/b.png");
     expect(screen.getByAltText("Levi")).toHaveAttribute("data-state", "loading");
   });
 
   it("recognizes an image that was already cached before it mounted", () => {
-    // A cached image can finish before React attaches onLoad, so the load event never fires.
     Object.defineProperty(HTMLImageElement.prototype, "complete", { configurable: true, get: () => true });
     Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", { configurable: true, get: () => 300 });
 

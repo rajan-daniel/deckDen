@@ -45,8 +45,6 @@ describe("authenticateWithPasskey", () => {
 
     const [verifyUrl, verifyInit] = fetchMock.mock.calls[1];
     expect(String(verifyUrl)).toMatch(/\/webauthn\/login\/verify$/);
-    // Guards the double-stringify bug: the body must be the assertion itself,
-    // not a JSON string that has been JSON-encoded a second time.
     expect(JSON.parse(verifyInit.body)).toEqual(assertionFromBrowser);
   });
 

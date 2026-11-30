@@ -16,8 +16,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Heavy, extended grotesque for titles and tags. The width axis gives the
-// wide look of the team banner without a separate font file.
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],

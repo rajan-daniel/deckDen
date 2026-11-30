@@ -6,9 +6,6 @@ import app.main as main_module
 from app import models
 from app.security import PAT_PREFIX, hash_reset_token
 
-# The ONLY endpoints a personal access token may reach. Adding to this list is a
-# security decision, so test_the_allow_list_is_exactly_these_endpoints makes it
-# a deliberate one.
 ALLOW_LIST = {
     ("GET", "/me"),
     ("GET", "/me/decks"),
@@ -52,9 +49,6 @@ def _routes_depending_on(target):
     return found
 
 
-# --- creating and listing ---
-
-
 def test_creating_a_token_requires_a_login_session(client):
     resp = client.post("/me/tokens", json={"name": "Claude"})
 
@@ -70,7 +64,6 @@ def test_the_plaintext_is_returned_once_and_only_its_hash_is_stored(make_user, c
     assert token.startswith(PAT_PREFIX)
     row = _row(db_session, created["id"])
     assert row.token_hash == hashlib.sha256(token.encode()).hexdigest()
-    # The plaintext appears in no column at all.
     for column in row.__table__.columns:
         assert token not in str(getattr(row, column.name))
     assert row.token_prefix == token[: len(PAT_PREFIX) + 4]
@@ -129,11 +122,7 @@ def test_the_cap_is_ten_and_expired_tokens_dont_count(make_user, client, db_sess
     db_session.commit()
 
     assert client.post("/me/tokens", json={"name": "fits now"}, headers=headers).status_code == 200
-    # The expired one was cleared out rather than left to pile up.
     assert db_session.query(models.PersonalAccessToken).count() == 10
-
-
-# --- using a token ---
 
 
 def test_a_token_works_on_the_allow_listed_endpoints(make_user, client):
@@ -160,8 +149,6 @@ def test_a_login_session_still_works_on_the_same_endpoints(make_user, client):
 
 
 def test_each_token_acts_as_its_own_user(make_user, client):
-    # Both users' tokens are exercised: a bug that resolved every token to the
-    # first user would pass if only Alice's token were checked.
     _, alice_headers = make_user(username="alice", email="alice@example.com")
     _, bob_headers = make_user(username="bob", email="bob@example.com")
     alices_deck = client.post("/decks", json={"name": "Alice Deck", "game": "Pokemon"}, headers=alice_headers).json()
@@ -198,16 +185,12 @@ def test_an_expired_token_is_rejected_with_a_helpful_message(make_user, client, 
     assert "expired" in resp.json()["detail"].lower()
 
 
-# --- the allow-list: a token must not reach anything else ---
-
-
 def test_a_token_is_rejected_on_every_endpoint_outside_the_allow_list(make_user, client):
     _, headers = make_user()
     token = _create(client, headers)["token"]
 
     session_only = _routes_depending_on(main_module.get_current_user)
 
-    # Not vacuous: the dangerous endpoints are really in the set being checked.
     assert ("DELETE", "/me") in session_only
     assert ("POST", "/me/tokens") in session_only
     assert ("DELETE", "/webauthn/credentials/{passkey_id}") in session_only
@@ -220,12 +203,7 @@ def test_a_token_is_rejected_on_every_endpoint_outside_the_allow_list(make_user,
 
 
 def test_the_allow_list_is_exactly_these_endpoints():
-    # If this fails, an endpoint was opened to (or removed from) personal access
-    # tokens. That's a security decision: update ALLOW_LIST on purpose, not by accident.
     assert _routes_depending_on(main_module.get_current_user_or_token) == ALLOW_LIST
-
-
-# --- idle expiry and the lifetime cap ---
 
 
 def test_using_a_token_pushes_its_idle_expiry_out(make_user, client, db_session):
@@ -271,11 +249,7 @@ def test_a_token_never_outlives_the_one_year_cap(make_user, client, db_session):
     resp = client.get("/me", headers=_bearer(created["token"]))
 
     assert resp.status_code == 200
-    # Idle expiry alone would say 90 days from now; the cap says ~1 day from now.
     assert _close(_row(db_session, created["id"]).expires_at, created_at + timedelta(days=365))
-
-
-# --- disconnecting ---
 
 
 def test_disconnecting_deletes_the_token_and_it_stops_working(make_user, client, db_session):
@@ -301,7 +275,6 @@ def test_you_cannot_disconnect_someone_elses_token(make_user, client, db_session
 
 
 def test_a_missing_token_looks_the_same_as_someone_elses(make_user, client):
-    # If these differed, the endpoint would reveal which ids exist.
     _, alice_headers = make_user(username="alice", email="alice@example.com")
     _, bob_headers = make_user(username="bob", email="bob@example.com")
     bobs = _create(client, bob_headers)
@@ -310,9 +283,6 @@ def test_a_missing_token_looks_the_same_as_someone_elses(make_user, client):
     missing = client.delete("/me/tokens/99999", headers=alice_headers)
 
     assert (someone_elses.status_code, someone_elses.json()) == (missing.status_code, missing.json())
-
-
-# --- when the account changes ---
 
 
 def test_resetting_a_password_disconnects_every_assistant(make_user, client, db_session):
@@ -337,7 +307,6 @@ def test_resetting_a_password_disconnects_every_assistant(make_user, client, db_
 
     assert resp.status_code == 200
     assert client.get("/me", headers=_bearer(alices["token"])).status_code == 401
-    # Only the account that reset its password was affected.
     assert client.get("/me", headers=_bearer(bobs["token"])).status_code == 200
 
 

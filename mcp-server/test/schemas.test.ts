@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DeckSchema, DeckSummarySchema } from "../src/schemas.js";
 
-// What the backend really sends for GET /me/decks (DeckSummaryResponse).
 const rawSummary = {
   id: 7,
   name: "Bleach Aggro",
@@ -16,7 +15,6 @@ const rawSummary = {
   card_count: 50,
 };
 
-// What the backend really sends for GET /me/decks/{id} (DeckWithCardsResponse).
 const rawDeck = {
   id: 7,
   name: "Bleach Aggro",

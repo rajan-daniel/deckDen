@@ -11,13 +11,9 @@ export const ANSWER =
 const WORDS = ANSWER.split(" ");
 const FOLLOW_UPS = ["Dark Magician Control", "Bleach Aggro"];
 
-// The order the conversation moves through. The script adds these names to
-// the card's data-reached attribute one by one, and the stylesheet shows each
-// part once its name is there (see the "AI chat demo" block in globals.css).
 export const PHASES = ["typing", "user", "thinking", "tool", "toolDone", "answering", "done"] as const;
 type Phase = (typeof PHASES)[number];
 
-// Uneven on purpose: a fixed interval reads as a machine, not a person.
 function keyDelay(i: number) {
   const ch = QUESTION[i - 1];
   let ms = 34 + ((i * 53) % 29);
@@ -26,8 +22,6 @@ function keyDelay(i: number) {
   return ms;
 }
 
-// Words arrive in short bursts and pause at the end of a sentence, the way a
-// streamed reply does.
 function wordDelay(i: number) {
   const prev = i > 0 ? WORDS[i - 1] : "";
   let ms = 48 + ((i * 41) % 38);
@@ -36,15 +30,6 @@ function wordDelay(i: number) {
   return ms;
 }
 
-// A scripted Claude Desktop conversation that plays once when it scrolls into
-// view: the question is typed and sent, Claude thinks, calls the read-only
-// tool, then streams its answer.
-//
-// Everything is in the markup from the start, so the card never changes size
-// and the finished conversation shows without JavaScript. After mount the
-// script arms the card (data-armed), which hides the parts, and then reveals
-// them from timers. All of it is plain DOM updates: no React state, so a
-// 60 ms word tick never re-renders anything.
 export function ChatCard() {
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -73,7 +58,6 @@ export function ChatCard() {
           typed.textContent = QUESTION.slice(0, i);
         });
       }
-      // A beat before sending, then the button presses as the text leaves.
       t += 450;
       at(t, () => {
         send.dataset.pressed = "true";
@@ -107,7 +91,6 @@ export function ChatCard() {
       });
     };
 
-    // Arm: hide everything, then wait until the card is actually on screen.
     root.dataset.armed = "true";
     root.dataset.reached = "";
 
@@ -124,8 +107,6 @@ export function ChatCard() {
     return () => {
       observer.disconnect();
       timers.forEach((id) => window.clearTimeout(id));
-      // Back to the finished conversation, so a remount (dev strict mode,
-      // navigation back to the page) never leaves the card half played.
       delete root.dataset.armed;
       delete root.dataset.reached;
       delete send.dataset.pressed;
@@ -148,7 +129,6 @@ export function ChatCard() {
           <Icon name="spark" className="h-4 w-4" />
         </span>
         <span className="text-sm font-bold text-white">Claude</span>
-        {/* A recorded-looking chat can pass for a live one, so say what it is. */}
         <span className="rounded-full border border-neutral-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
           Example
         </span>
@@ -166,7 +146,6 @@ export function ChatCard() {
         </p>
 
         <div className="mt-4">
-          {/* One slot, two occupants: the thinking dots give way to the tool call. */}
           <div className="relative h-8">
             <div
               data-part="dots"

@@ -1,19 +1,13 @@
 import { enterDelay, parallax } from "@/lib/motion";
 
 type Props = {
-  /** Small mono label above the title, e.g. "010101_BROWSE". */
   tag: string;
   title: string;
   subtitle?: string;
-  /** Shown to the left of the title (an avatar, for profiles). */
   leading?: React.ReactNode;
-  /** Chips or buttons shown under the subtitle. */
   children?: React.ReactNode;
 };
 
-// The dark header band at the top of the listing pages: a brush stroke and
-// halftone dots behind a heavy display title. The text rises in on load, and
-// the brush drifts slowly as the page scrolls (where the browser supports it).
 export function PageBanner({ tag, title, subtitle, leading, children }: Props) {
   return (
     <section className="relative isolate overflow-hidden border-b border-neutral-800 bg-[#0e0e12]">

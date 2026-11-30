@@ -8,19 +8,17 @@ PlayStyle = Literal[
 ]
 
 class UserCreate(BaseModel):
-    """Shape of data we REQUIRE when someone signs up."""
     username: str
     email: EmailStr
     password: str
 
 class UserResponse(BaseModel):
-    """Shape of data we SEND BACK after creating a user — notice no password field."""
     id: int
     username: str
     email: str
 
     class Config:
-        from_attributes = True  # lets Pydantic read data straight off a SQLAlchemy model
+        from_attributes = True
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -110,8 +108,6 @@ class UserSearchResult(BaseModel):
         from_attributes = True
 
 class WebAuthnCredentialResponse(BaseModel):
-    """A passkey as the account page sees it. Deliberately omits public_key,
-    credential_id, and sign_count - the UI never needs them."""
     id: int
     device_label: str | None
     created_at: datetime
@@ -124,8 +120,6 @@ class PersonalAccessTokenCreate(BaseModel):
     name: str = Field(min_length=1, max_length=60)
 
 class PersonalAccessTokenResponse(BaseModel):
-    """A token as the account page lists it. Never includes the token itself
-    or its hash."""
     id: int
     name: str
     token_prefix: str
@@ -138,5 +132,4 @@ class PersonalAccessTokenResponse(BaseModel):
         from_attributes = True
 
 class PersonalAccessTokenCreated(PersonalAccessTokenResponse):
-    """Returned once, at creation: the only time the plaintext token exists."""
     token: str

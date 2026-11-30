@@ -20,8 +20,6 @@ def test_search_requires_at_least_two_characters(client, monkeypatch):
 
     assert resp.status_code == 200
     assert resp.json() == []
-    # A too-short query should short-circuit before ever calling out to the
-    # Pokemon TCG API - no point spending rate-limit quota on it.
     assert calls == []
 
 
@@ -61,11 +59,6 @@ def test_search_surfaces_upstream_failure_as_502(client, monkeypatch):
 
 
 def test_fetch_pokemon_cards_converts_a_timeout_into_a_clean_502(monkeypatch):
-    # This is the actual bug a live check against the running dev server
-    # turned up: httpx.AsyncClient.get can raise (timeout, connection
-    # failure) rather than just returning a bad status code, and the
-    # unauthenticated Pokemon TCG API does this often enough in practice
-    # that it can't be allowed to crash the request as a raw 500.
     async def fake_get(self, *args, **kwargs):
         raise httpx.ReadTimeout("timed out")
 

@@ -47,8 +47,6 @@ function scrollIntoView(root: HTMLElement) {
   act(() => observers[0].callback([{ target: root, isIntersecting: true }]));
 }
 
-// Step the fake clock in small slices so a test can stop the moment something
-// becomes true instead of guessing exact timings.
 function runUntil(condition: () => boolean, limitMs = 30000) {
   let elapsed = 0;
   while (!condition()) {
@@ -81,14 +79,12 @@ describe("ChatCard", () => {
     expect(root.dataset.reached).toBeUndefined();
     expect(root).toHaveTextContent(QUESTION);
     expect(root).toHaveTextContent(ANSWER);
-    expect(shownWords(root)).toBe(0); // no script ran, so the stylesheet shows every word as is
+    expect(shownWords(root)).toBe(0);
   });
 
   it("is laid out in full from the start, so it never changes size as the chat plays", () => {
     const { root } = setup();
 
-    // Every word and the question are already in the markup while the card is
-    // hidden, which is what keeps the paragraph and the card at their final size.
     expect(root.querySelectorAll("[data-word]")).toHaveLength(WORD_COUNT);
     expect(root).toHaveTextContent(ANSWER);
     expect(root.querySelector('[data-part="user"]')).toHaveTextContent(QUESTION);
@@ -119,12 +115,10 @@ describe("ChatCard", () => {
     expect(typed.textContent!.length).toBeLessThan(QUESTION.length);
     expect(QUESTION.startsWith(typed.textContent!)).toBe(true);
 
-    // The whole question is in the box when the send button presses...
     runUntil(() => send.dataset.pressed === "true");
     expect(typed.textContent).toBe(QUESTION);
     expect(reached(root)).not.toContain("user");
 
-    // ...and it leaves the box as the message appears in the thread.
     runUntil(() => reached(root).includes("user"));
     expect(typed.textContent).toBe("");
     expect(send.dataset.pressed).toBeUndefined();
@@ -141,7 +135,6 @@ describe("ChatCard", () => {
       return reached(root).includes("done");
     });
 
-    // Each snapshot is the previous one plus exactly the next stage.
     const expected = PHASES.map((_, i) => PHASES.slice(0, i + 1).join(" "));
     expect(seen).toEqual(["", ...expected]);
   });
@@ -182,14 +175,11 @@ describe("ChatCard", () => {
       return reached(root).includes("done");
     });
 
-    // "You have two decks." ends at word 4, so word 5 comes after a sentence pause.
     const gap = (i: number) => arrivals[i] - arrivals[i - 1];
     expect(gap(4)).toBeGreaterThan(gap(2) + 120);
   });
 
   it("plays for visitors who prefer reduced motion too", () => {
-    // The stylesheet turns the movement into fades for them; the conversation
-    // itself still has to play, or they would never see it.
     window.matchMedia = vi.fn().mockImplementation((query: string) => ({
       matches: query.includes("prefers-reduced-motion: reduce"),
       media: query,
@@ -225,7 +215,6 @@ describe("ChatCard", () => {
       </StrictMode>,
     );
 
-    // First mount was undone; the second one owns the card and has re-armed it.
     expect(observers[0].disconnected).toBe(true);
     expect(observers[observers.length - 1].disconnected).toBe(false);
     expect(root.dataset.armed).toBe("true");

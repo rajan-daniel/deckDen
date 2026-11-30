@@ -20,7 +20,7 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    return null; // briefly nothing while redirect happens
+    return null;
   }
 
   return <>{children}</>;

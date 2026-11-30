@@ -7,11 +7,6 @@ from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 import app.main as main_module
 from app import models
 
-# A real attestation can only be produced by a browser's authenticator, so the
-# success paths below replace py_webauthn's parse/verify calls (same approach as
-# test_pokemon_search.py). That tests OUR logic - challenge handling, encoding,
-# storage - not the library's cryptography.
-
 
 def _options(client, headers):
     resp = client.post("/webauthn/register/options", headers=headers)
@@ -46,7 +41,6 @@ def _webauthn_env(monkeypatch):
 
 @pytest.fixture
 def passing_verification(monkeypatch):
-    """py_webauthn accepts the response. Records the arguments verify was given."""
     calls = []
     monkeypatch.setattr(main_module, "parse_registration_credential_json", lambda payload: payload)
 
@@ -64,16 +58,12 @@ def passing_verification(monkeypatch):
 
 @pytest.fixture
 def failing_verification(monkeypatch):
-    """py_webauthn rejects the response."""
     monkeypatch.setattr(main_module, "parse_registration_credential_json", lambda payload: payload)
 
     def fake_verify(**kwargs):
         raise ValueError("bad attestation")
 
     monkeypatch.setattr(main_module, "verify_registration_response", fake_verify)
-
-
-# --- register/options ---
 
 
 def test_register_options_requires_auth(client):
@@ -95,8 +85,6 @@ def test_register_options_stores_a_matching_unused_challenge(make_user, client, 
 
 
 def test_register_options_requires_user_verification(make_user, client):
-    # Must agree with require_user_verification=True in register/verify, or a
-    # valid authenticator can skip verification and then get rejected.
     _, headers = make_user()
 
     body = _options(client, headers)
@@ -105,17 +93,12 @@ def test_register_options_requires_user_verification(make_user, client):
 
 
 def test_register_options_uses_the_configured_rp_id(make_user, client, monkeypatch):
-    # The production bug: the relying-party id defaulted to "localhost" on the
-    # live site because nothing set it.
     monkeypatch.setenv("WEBAUTHN_RP_ID", "deck-den.example.com")
     _, headers = make_user()
 
     body = _options(client, headers)
 
     assert body["rp"]["id"] == "deck-den.example.com"
-
-
-# --- register/verify: rejections ---
 
 
 def test_register_verify_requires_auth(client):
@@ -154,7 +137,6 @@ def test_register_verify_with_an_expired_challenge_is_rejected(
 def test_register_verify_with_an_unreadable_payload_fails_cleanly_and_burns_the_challenge(
     make_user, client, db_session
 ):
-    # No fake here: py_webauthn's real parser rejects this.
     user, headers = make_user()
     _options(client, headers)
 
@@ -178,7 +160,6 @@ def test_a_failed_verification_still_burns_the_challenge(
     assert first.status_code == 400
     assert first.json()["detail"] == "Passkey registration failed."
     assert _latest_challenge(db_session, user["id"]).used_at is not None
-    # The same challenge can't be retried; a new options call is required.
     assert retry.status_code == 400
     assert retry.json()["detail"] == "Registration challenge not found."
     assert _credentials(db_session) == []
@@ -200,9 +181,6 @@ def test_a_challenge_belonging_to_another_user_cannot_be_used(
     assert _latest_challenge(db_session, alice["id"]).used_at is None
 
 
-# --- register/verify: success ---
-
-
 def test_register_verify_stores_the_credential_encoded_and_burns_the_challenge(
     make_user, client, db_session, passing_verification
 ):
@@ -220,7 +198,6 @@ def test_register_verify_stores_the_credential_encoded_and_burns_the_challenge(
     assert credential.sign_count == 0
     assert _latest_challenge(db_session, user["id"]).used_at is not None
 
-    # And py_webauthn was asked to check the right things.
     (call,) = passing_verification
     assert call["expected_challenge"] == base64url_to_bytes(stored_challenge)
     assert call["expected_rp_id"] == "localhost"

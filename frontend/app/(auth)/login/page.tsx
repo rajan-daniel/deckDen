@@ -17,7 +17,6 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPasskeySubmitting, setIsPasskeySubmitting] = useState(false);
-  // Browser-only capability: server snapshot is `true` so SSR and first paint match.
   const passkeysSupported = useSyncExternalStore(
     () => () => {},
     browserSupportsWebAuthn,
@@ -102,7 +101,6 @@ export default function LoginPage() {
                 or
                 <span className="flex-1 border-t border-neutral-800" />
               </div>
-              {/* type="button" so this skips the form's required password check. */}
               <button
                 type="button"
                 onClick={handleSignInPasskey}

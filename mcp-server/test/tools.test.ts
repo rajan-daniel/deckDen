@@ -39,7 +39,6 @@ const deck = {
   ],
 };
 
-// A fake client. Each method answers with sample data unless the test overrides it.
 function fakeClient(overrides: Partial<DeckClient> = {}): DeckClient {
   return {
     listMyDecks: vi.fn(async () => [summary]),
@@ -48,7 +47,6 @@ function fakeClient(overrides: Partial<DeckClient> = {}): DeckClient {
   };
 }
 
-// The text of a result's only content block.
 function textOf(result: CallToolResult): string {
   expect(result.content).toHaveLength(1);
   const block = result.content[0]!;
@@ -243,8 +241,6 @@ describe("stdout", () => {
   });
 });
 
-// The real client and the real handlers, with only fetch faked. The backend sends more than
-// the assistant should see (owner info, image URLs), so this shows what the model really gets.
 describe("fields the assistant must not see", () => {
   const config = { apiUrl: "https://api.example.com", token: "dd_pat_abc123" };
 

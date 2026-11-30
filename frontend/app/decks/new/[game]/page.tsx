@@ -23,7 +23,6 @@ function NewDeckForm() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Invalid slug (someone typed a bad URL directly) — bail out early
   if (!gameName) {
     return (
       <div className="text-center mt-16 text-red-400">

@@ -8,8 +8,6 @@ import {
   SLUG_TO_GAME,
 } from "./games";
 
-// Every game DeckDen has ever supported, enabled or paused. Decks in a paused
-// game still exist and must keep rendering, so the lookups must cover all of these.
 const EVERY_GAME = ["Yu-Gi-Oh!", "Pokemon", "Union Arena"];
 
 describe("games", () => {

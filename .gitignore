@@ -1,4 +1,3 @@
-# Python
 __pycache__/
 *.pyc
 venv/
@@ -8,12 +7,10 @@ venv/
 .coverage
 htmlcov/
 
-# Environment variables
 .env
 .env.local
 .env*.local
 
-# Node / npm
 node_modules/
 .next/
 .npm-cache/
@@ -28,24 +25,19 @@ node_modules/
 !.yarn/releases
 !.yarn/versions
 
-# Next.js specific
 next-env.d.ts
 *.tsbuildinfo
 
-# Vercel
 .vercel
 
-# Docker / logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# OS
 .DS_Store
 *.pem
 
-# IDE
 .vscode/
 .idea/

@@ -1,18 +1,13 @@
 import { useId } from "react";
 
 type Props = {
-  /** Gradient start and end colors. */
   from: string;
   to: string;
-  /** Changes the little landscape so a row of cards doesn't look copy-pasted. */
   variant?: number;
-  /** Stack count shown as a red "×N" badge. */
   qty?: number;
   className?: string;
 };
 
-// A stand-in for card artwork, used only in the marketing mockups on the home
-// page so they don't need real (copyrighted) card images.
 export function CardArt({ from, to, variant = 0, qty, className = "" }: Props) {
   const raw = useId();
   const id = raw.replace(/[^a-zA-Z0-9]/g, "");

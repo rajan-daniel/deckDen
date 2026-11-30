@@ -1,8 +1,3 @@
-"""Sends transactional email via Resend. If RESEND_API_KEY isn't set (e.g.
-in local dev), the email is logged to the console instead of sent, so the
-password reset flow can still be exercised end-to-end without needing a
-real API key or a verified sending domain."""
-
 import os
 
 import resend

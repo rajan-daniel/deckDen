@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// What the mocked hooks hand back. A test changes these, then renders.
 type TestUser = { id: number; username: string; email: string };
 let user: TestUser | null;
 let isLoading: boolean;
@@ -47,13 +46,11 @@ describe("Nav", () => {
     it("a signed-out visitor doesn't see it", () => {
       renderNav();
 
-      // The nav did render (its Log in link is there), so an empty page can't pass this.
       expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "My Profile" })).toBeNull();
     });
 
     it("a username with special characters is encoded in the link", () => {
-      // encodeURI leaves "/" and "?" alone, so these also catch the wrong encoder, not just a missing one.
       signIn("a b/c?");
       renderNav();
 

@@ -92,6 +92,5 @@ def test_delete_account_removes_the_user(make_user, client):
     resp = client.delete("/me", headers=headers)
     assert resp.status_code == 200
 
-    # The token now refers to a user that no longer exists.
     resp = client.get("/me", headers=headers)
     assert resp.status_code == 401

@@ -1,6 +1,5 @@
 import { z } from "zod";
 
-// The fields a deck and a deck summary have in common.
 const DeckBaseSchema = z.object({
   id: z.int(),
   name: z.string(),

@@ -86,15 +86,11 @@ function EditDeckForm() {
     return <div className="text-center mt-16 text-red-400">{loadError ?? "Deck not found"}</div>;
   }
 
-  // Not the owner? Bounce them back to the deck's read-only view.
   if (user?.id !== deck.owner_id) {
     router.push(`/decks/${deckId}`);
     return null;
   }
 
-  // Enabled games only, plus the deck's current game if it has been paused, so
-  // an existing deck still shows its own game and can be edited without
-  // silently switching it.
   const gameOptions: string[] = GAMES.map((g) => g.name);
   if (!gameOptions.includes(game)) gameOptions.push(game);
 

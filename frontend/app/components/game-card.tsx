@@ -18,7 +18,6 @@ export function GameCard({ game, href, className = "", style }: Props) {
       style={style}
       className={`group relative flex items-center justify-center overflow-hidden rounded-2xl px-6 py-10 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${game.color} ${className}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={game.logo}
         alt={game.name}

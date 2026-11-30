@@ -164,7 +164,6 @@ describe("access tokens: connecting an assistant", () => {
     const row = screen.getByRole("listitem");
     expect(row).toHaveTextContent("Claude Desktop");
     expect(row).toHaveTextContent(SECRET.slice(0, 11));
-    // Only the short prefix is in the list; the full secret appears in one place.
     expect(row).not.toHaveTextContent(SECRET);
     expect(nameInput()).toHaveValue("");
   });
@@ -250,7 +249,6 @@ describe("access tokens: connecting an assistant", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
 
     expect(await screen.findByText(/copy it yourself/i)).toBeInTheDocument();
-    // The token is still on screen to copy manually.
     expect(screen.getByTestId("new-token")).toHaveTextContent(SECRET);
   });
 
