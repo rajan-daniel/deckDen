@@ -58,7 +58,7 @@ flowchart LR
   classDef ext fill:#e5e7eb,stroke:#6b7280,color:#111
   class claude,mcp ai
   class db data
-  class ygo, resend,ua ext
+  class ygo,resend,ua ext
 ```
 
 <details>
