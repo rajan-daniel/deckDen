@@ -6,15 +6,10 @@ import { apiFetch, errorMessage } from "@/lib/api";
 import { GAMES } from "@/lib/games";
 import type { DeckSummary } from "./deck-card";
 import { DeckGrid } from "./deck-grid";
+import { EmptyState } from "./empty-state";
 import { Loading } from "./loading";
 import { PageBanner } from "./page-banner";
-
-function pillClass(active: boolean) {
-  const base = "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-5 py-2 text-sm font-semibold transition-colors";
-  return active
-    ? `${base} border-brand bg-brand text-white shadow-lg shadow-brand/30`
-    : `${base} border-neutral-800 bg-neutral-900 text-neutral-200 hover:border-neutral-600 hover:text-white`;
-}
+import { tabClass } from "./tab-class";
 
 export function BrowseDecks({ gameName }: { gameName?: string }) {
   const [decks, setDecks] = useState<DeckSummary[]>([]);
@@ -32,32 +27,43 @@ export function BrowseDecks({ gameName }: { gameName?: string }) {
   return (
     <>
       <PageBanner
-        tag="010101_BROWSE"
-        title={gameName ? `${gameName} Decks` : "Browse Decks"}
+        tag={gameName ? `Browse / ${gameName}` : "Browse"}
+        title={gameName ? `${gameName} decks` : "Browse decks"}
         subtitle="Public decklists from players across every game."
       />
 
-      <div className="mx-auto w-full max-w-7xl px-4 pb-16 sm:px-6">
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 py-8 sm:mx-0 sm:px-0">
-          <Link href="/decks" className={pillClass(!gameName)}>
-            All games
-          </Link>
-          {GAMES.map((game) => (
-            <Link key={game.slug} href={`/decks/browse/${game.slug}`} className={pillClass(gameName === game.name)}>
-              {game.name}
+      <div className="container-page pb-20">
+        <div className="sticky top-14 z-30 flex items-center justify-between gap-4 bg-background/80 py-3 backdrop-blur-xl">
+          <nav aria-label="Filter by game" className="flex gap-1 overflow-x-auto rounded-[10px] border border-line bg-white/[0.02] p-1">
+            <Link href="/decks" className={tabClass(!gameName)}>
+              All games
             </Link>
-          ))}
+            {GAMES.map((game) => (
+              <Link key={game.slug} href={`/decks/browse/${game.slug}`} className={tabClass(gameName === game.name)}>
+                {game.name}
+              </Link>
+            ))}
+          </nav>
+          {!isLoading && !error && (
+            <p className="hidden shrink-0 font-mono text-[11px] text-neutral-500 sm:block">
+              {decks.length} {decks.length === 1 ? "deck" : "decks"}
+            </p>
+          )}
         </div>
 
-        {isLoading ? (
-          <Loading />
-        ) : error ? (
-          <p className="text-sm text-red-400">{error}</p>
-        ) : decks.length === 0 ? (
-          <p className="text-sm text-neutral-400">No public decks yet.</p>
-        ) : (
-          <DeckGrid decks={decks} />
-        )}
+        <div className="mt-6">
+          {isLoading ? (
+            <Loading />
+          ) : error ? (
+            <p className="text-sm text-red-400">{error}</p>
+          ) : decks.length === 0 ? (
+            <div className="py-20">
+              <EmptyState title="No public decks yet." />
+            </div>
+          ) : (
+            <DeckGrid decks={decks} />
+          )}
+        </div>
       </div>
     </>
   );

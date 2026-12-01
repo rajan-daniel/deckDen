@@ -25,13 +25,17 @@ function MyDecks() {
 
   return (
     <>
-      <PageBanner tag="010101_MINE" title="My Decks" subtitle="Every deck you've built, across every game.">
-        <Link href="/decks/new" className="btn-primary px-5 py-2.5">
-          + New deck
-        </Link>
-      </PageBanner>
-
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 pb-16 sm:px-6">
+      <PageBanner
+        tag="Library"
+        title="My decks"
+        subtitle="Every deck you've built, across every game."
+        actions={
+          <Link href="/decks/new" className="btn-primary">
+            + New deck
+          </Link>
+        }
+      />
+      <div className="container-page py-10 pb-20">
         {isLoading ? (
           <Loading />
         ) : error ? (

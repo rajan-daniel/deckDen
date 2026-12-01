@@ -1,30 +1,29 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono, Archivo } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Nav } from "./components/nav";
 import { Footer } from "./components/footer";
 import { MobileTabBar } from "./components/mobile-tab-bar";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-});
-
-const archivo = Archivo({
-  variable: "--font-archivo",
-  subsets: ["latin"],
-  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
   title: "DeckDen",
   description: "Build, share, and browse TCG decklists",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -33,21 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${archivo.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-background text-foreground relative">
-        <div
-          aria-hidden
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute -top-48 -right-40 h-[32rem] w-[32rem] rounded-full bg-brand/15 blur-3xl" />
-          <div className="absolute top-2/3 -left-48 h-96 w-96 rounded-full bg-brush/10 blur-3xl" />
-        </div>
+    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}>
+      <body className="relative flex min-h-full flex-col bg-background text-foreground">
         <AuthProvider>
           <Nav />
-          <main className="flex-1 flex flex-col pb-20 md:pb-0">{children}</main>
+          <main className="flex flex-1 flex-col pb-20 md:pb-0">{children}</main>
           <Footer />
           <MobileTabBar />
         </AuthProvider>

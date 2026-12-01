@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch } from "@/lib/api";
-import { GAMES } from "@/lib/games";
 import { Icon } from "./icons";
 
 type UserResult = {
@@ -14,14 +13,15 @@ type UserResult = {
 };
 
 function navLinkClass(active: boolean) {
-  const base = "relative px-1 py-1.5 text-sm font-semibold transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full";
-  return active ? `${base} text-white after:bg-brand` : `${base} text-neutral-300 hover:text-white`;
+  const base = "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors";
+  return active ? `${base} bg-white/[0.07] text-white` : `${base} text-neutral-400 hover:text-white`;
 }
 
 export function Nav() {
   const { user, isLoading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<UserResult[]>([]);
@@ -33,10 +33,22 @@ export function Nav() {
       apiFetch<UserResult[]>(`/users/search?q=${encodeURIComponent(query)}`)
         .then(setResults)
         .catch(() => setResults([]));
-    }, 400);
+    }, 300);
 
     return () => clearTimeout(timer);
   }, [query]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea, select");
+      if (e.key === "/" && !typing) {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   function goToProfile(username: string) {
     router.push(`/users/${encodeURIComponent(username)}`);
@@ -48,62 +60,45 @@ export function Nav() {
   const showResults = query.trim().length >= 2 && results.length > 0;
 
   return (
-    <nav className="sticky top-0 z-40 border-b border-neutral-800/60 bg-ink/90 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-4 py-3.5 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <img src="/logo.svg" alt="" className="h-8 w-8" />
-          <span className="font-display-xl text-[1.05rem] uppercase tracking-[0.08em] text-white">DeckDen</span>
+    <header className="sticky top-0 z-40 border-b border-line bg-background/75 backdrop-blur-xl backdrop-saturate-150">
+      <div className="container-page flex h-14 items-center gap-2">
+        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2">
+          <img src="/logo.svg" alt="" className="h-6 w-6" />
+          <span className="text-[15px] font-semibold tracking-[-0.03em] text-white">DeckDen</span>
         </Link>
 
-        <div className="ml-4 hidden items-center gap-6 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
           <Link href="/decks" className={navLinkClass(pathname === "/decks" || pathname.startsWith("/decks/browse"))}>
-            Browse Decks
+            Browse
           </Link>
-
-          <div className="group relative">
-            <button type="button" className={`${navLinkClass(false)} inline-flex items-center gap-1`}>
-              Games
-              <Icon name="chevron" className="h-4 w-4" />
-            </button>
-            <ul className="invisible absolute left-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900 p-1 shadow-xl shadow-black/60 group-focus-within:visible group-hover:visible">
-              {GAMES.map((game) => (
-                <li key={game.slug}>
-                  <Link
-                    href={`/decks/browse/${game.slug}`}
-                    className="block rounded-lg px-3 py-2 text-sm text-neutral-200 transition-colors hover:bg-brand/15 hover:text-white"
-                  >
-                    {game.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           <Link href="/about" className={navLinkClass(pathname === "/about")}>
             About
           </Link>
-        </div>
+        </nav>
 
-        <div className="relative ml-auto w-full max-w-[14rem] flex-1 md:max-w-xs">
-          <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+        <div className="relative ml-auto w-full max-w-[13rem] flex-1 md:max-w-[15rem]">
+          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
           <input
+            ref={searchRef}
             type="text"
             aria-label="Find a player"
-            placeholder="Find a player..."
+            placeholder="Find a player"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="input-field rounded-full border-neutral-800 bg-neutral-900/80 py-1.5 pl-10"
+            className="input-field h-8 rounded-lg py-1 pl-8 pr-8 text-[13px]"
           />
+          <span className="kbd pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 sm:inline-flex">/</span>
 
           {showResults && (
-            <ul className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-neutral-700 bg-neutral-900 shadow-lg shadow-black/50">
+            <ul className="absolute z-50 mt-1.5 w-full overflow-hidden rounded-xl border border-line-strong bg-surface-2 p-1 shadow-2xl shadow-black/60">
               {results.map((result) => (
                 <li key={result.id}>
                   <button
                     type="button"
                     onClick={() => goToProfile(result.username)}
-                    className="w-full px-3.5 py-2 text-left text-sm text-neutral-200 transition-colors hover:bg-brand/15"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-neutral-200 transition-colors hover:bg-white/[0.06]"
                   >
+                    <span className="deck-avatar">{result.username.slice(0, 1).toUpperCase()}</span>
                     {result.username}
                   </button>
                 </li>
@@ -115,37 +110,39 @@ export function Nav() {
         <div className="hidden items-center gap-1 md:flex">
           {isLoading ? null : user ? (
             <>
-              <Link href="/decks/mine" className={`${navLinkClass(pathname.startsWith("/decks/mine"))} mx-2`}>
-                My Decks
+              <Link href="/decks/mine" className={navLinkClass(pathname.startsWith("/decks/mine"))}>
+                My decks
               </Link>
-              <Link href={profileHref} className={`${navLinkClass(pathname === profileHref)} mx-2`}>
-                My Profile
+              <Link href={profileHref} className={navLinkClass(pathname === profileHref)}>
+                Profile
+              </Link>
+              <Link href="/decks/new" className="btn-primary btn-sm ml-1">
+                <Icon name="plus" className="h-3.5 w-3.5" strokeWidth={2.5} />
+                New deck
               </Link>
               <Link
                 href="/account"
-                className="ml-2 flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900 py-1 pl-1 pr-3.5 text-sm font-semibold text-white transition-colors hover:border-brand/60"
+                aria-label="Account"
+                className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-brand-dk font-mono text-xs font-semibold text-white ring-1 ring-white/10 transition hover:ring-white/30"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
-                  {user.username.slice(0, 1).toUpperCase()}
-                </span>
-                <span className="hidden max-w-[8rem] truncate lg:inline">{user.username}</span>
+                {user.username.slice(0, 1).toUpperCase()}
               </Link>
-              <button onClick={logout} className="btn-ghost">
+              <button onClick={logout} className="btn-ghost btn-sm">
                 Log out
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" className="btn-outline-brand">
+              <Link href="/login" className="btn-ghost btn-sm">
                 Log in
               </Link>
-              <Link href="/signup" className="btn-primary ml-1">
+              <Link href="/signup" className="btn-primary btn-sm">
                 Sign up
               </Link>
             </>
           )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 }

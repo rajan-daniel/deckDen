@@ -1,35 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0c0c0f;
-  --foreground: #ffffff;
+  --background: oklch(0.145 0.004 286);
+  --foreground: oklch(0.97 0.002 286);
+  color-scheme: dark;
 }
 
 @theme {
-  --color-brand: #c8283c;
-  --color-brand-hi: #e0485b;
-  --color-brand-dk: #8f1d2d;
-  --color-brush: #a32a3b;
-  --color-ink: #08080a;
+  --color-brand: oklch(0.55 0.19 20);
+  --color-brand-hi: oklch(0.64 0.19 18);
+  --color-brand-dk: oklch(0.42 0.14 18);
+  --color-ink: oklch(0.12 0.004 286);
+
+  --color-neutral-50: var(--color-zinc-50);
+  --color-neutral-100: var(--color-zinc-100);
+  --color-neutral-200: var(--color-zinc-200);
+  --color-neutral-300: var(--color-zinc-300);
+  --color-neutral-400: var(--color-zinc-400);
+  --color-neutral-500: var(--color-zinc-500);
+  --color-neutral-600: var(--color-zinc-600);
+  --color-neutral-700: oklch(0.32 0.008 286);
+  --color-neutral-800: oklch(0.24 0.006 286);
+  --color-neutral-900: oklch(0.185 0.005 286);
+  --color-neutral-950: oklch(0.13 0.004 286);
+
+  --color-line: oklch(1 0 0 / 0.08);
+  --color-line-strong: oklch(1 0 0 / 0.14);
+  --color-surface: oklch(0.175 0.005 286);
+  --color-surface-2: oklch(0.205 0.006 286);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-archivo), "Arial Black", Arial, sans-serif;
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+@view-transition {
+  navigation: auto;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "ss04";
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -37,113 +72,105 @@ body {
   color: white;
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-brand-hi);
+  outline-offset: 2px;
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--color-neutral-700) transparent;
 }
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
-::-webkit-scrollbar-track {
-  background: transparent;
+
+@utility btn-base {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-[10px] px-4 py-2 text-sm font-medium
+    whitespace-nowrap transition-colors duration-150
+    disabled:pointer-events-none disabled:opacity-50;
 }
-::-webkit-scrollbar-thumb {
-  background-color: var(--color-neutral-700);
-  border-radius: 999px;
-  border: 2px solid var(--background);
-}
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-neutral-600);
+
+@utility eyebrow {
+  @apply font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500;
 }
 
 @layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .container-page .container-page {
+    @apply px-0;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold
-      transition-all duration-200 ease-out
-      disabled:opacity-50 disabled:pointer-events-none
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-hi focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
-      bg-brand text-white px-5 py-2.5
-      shadow-lg shadow-brand/30
-      hover:bg-brand-hi hover:shadow-xl hover:shadow-brand/40 hover:-translate-y-0.5
-      active:translate-y-0 active:shadow-md;
+    @apply btn-base bg-brand text-white hover:bg-brand-hi;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold
-      transition-all duration-200 ease-out
-      disabled:opacity-50 disabled:pointer-events-none
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-hi focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
-      bg-transparent border border-neutral-500 text-white px-5 py-2.5
-      hover:border-white hover:bg-white/10 hover:-translate-y-0.5
-      active:translate-y-0;
-  }
-  .btn-outline-brand {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold
-      transition-all duration-200 ease-out
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-hi focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
-      bg-transparent border border-brand text-white px-5 py-2.5
-      hover:bg-brand/15 hover:border-brand-hi;
+    @apply btn-base border border-line-strong bg-white/[0.03] text-neutral-100 hover:bg-white/[0.08];
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium
-      transition-all duration-200 ease-out
-      disabled:opacity-50 disabled:pointer-events-none
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-hi focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
-      text-neutral-300 px-4 py-2 hover:text-white hover:bg-white/10;
+    @apply btn-base text-neutral-400 hover:bg-white/[0.06] hover:text-white;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium
-      transition-all duration-200 ease-out
-      disabled:opacity-50 disabled:pointer-events-none
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950
-      text-red-300 border border-red-400/30 px-4 py-2 hover:bg-red-500/10 hover:text-red-200;
+    @apply btn-base border border-red-400/25 text-red-300 hover:bg-red-500/10 hover:text-red-200;
+  }
+  .btn-sm {
+    @apply min-h-8 rounded-lg px-3 py-1 text-[13px];
+  }
+  .btn-lg {
+    @apply min-h-11 px-5 text-[15px];
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm text-white
-      placeholder:text-neutral-500 shadow-sm shadow-black/20
-      transition duration-150
-      focus:outline-none focus:ring-2 focus:ring-brand-hi/40 focus:border-brand-hi;
+    @apply w-full rounded-[10px] border border-line-strong bg-white/[0.03] px-3.5 py-2.5 text-sm text-white
+      placeholder:text-neutral-500 transition-colors duration-150
+      hover:border-white/20
+      focus:border-brand-hi focus:bg-white/[0.05] focus:outline-none focus:ring-4 focus:ring-brand/20;
+  }
+  .field-label {
+    @apply mb-1.5 block font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-neutral-400;
   }
 
-  .search-row {
-    @apply relative mb-3 h-[42px];
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded-md border border-line-strong bg-white/[0.04]
+      px-1.5 font-mono text-[10px] font-medium text-neutral-400;
   }
 
   .card-surface {
-    @apply bg-neutral-900 rounded-2xl border border-neutral-800 shadow-sm shadow-black/30;
+    @apply rounded-2xl border border-line bg-surface;
   }
 
   .gradient-text {
     @apply text-brand-hi;
   }
   .font-display-xl {
-    font-family: var(--font-archivo), "Arial Black", Arial, sans-serif;
-    font-weight: 900;
-    font-stretch: 125%;
-    font-variation-settings: "wdth" 125;
-    letter-spacing: -0.01em;
-  }
-  .mono-tag {
-    @apply font-mono text-[11px] tracking-[0.18em] text-brand-hi uppercase;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.04em;
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full border border-neutral-700 bg-neutral-800/80
-      px-2.5 py-1 text-xs font-medium text-neutral-300;
+    @apply inline-flex h-6 items-center gap-1.5 rounded-md border border-line bg-white/[0.04]
+      px-2 font-mono text-[11px] font-medium text-neutral-300;
   }
   .badge-accent {
-    @apply inline-flex items-center gap-1 rounded-[3px] bg-brand
-      px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white;
+    @apply inline-flex h-6 items-center gap-1.5 rounded-md border border-brand/30 bg-brand/10
+      px-2 font-mono text-[11px] font-medium text-brand-hi;
+  }
+  .dot {
+    @apply inline-block h-1.5 w-1.5 rounded-full;
   }
 
-  .halftone {
-    background-image: radial-gradient(circle, rgb(255 255 255 / 0.9) 1.4px, transparent 1.6px);
-    background-size: 9px 9px;
-    -webkit-mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
-    mask-image: radial-gradient(ellipse at center, #000 0%, transparent 70%);
-    pointer-events: none;
-  }
   .brush-bg {
     background-image: url("/brand/brush.png");
     background-repeat: no-repeat;
@@ -151,111 +178,70 @@ body {
     pointer-events: none;
   }
 
-  .grid-card {
-    @apply relative rounded-2xl border border-neutral-800 bg-neutral-900 p-1.5
-      shadow-sm shadow-black/30 transition-all duration-300 ease-out
-      hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/25 hover:border-brand/70;
-  }
   .grid-card-frame {
-    @apply relative overflow-hidden rounded-lg bg-neutral-950;
+    @apply relative overflow-hidden rounded-[9px] ring-1 ring-line;
   }
   .grid-card-img {
-    @apply w-full h-auto object-cover transition-transform duration-300 ease-out
-      group-hover:scale-[1.04];
-  }
-
-  .tray {
-    @apply relative rounded-2xl border border-neutral-800/80 bg-black/20
-      shadow-inner shadow-black/60 p-3;
-  }
-  .tray-body {
-    @apply h-[32rem] overflow-y-auto pr-1;
-  }
-  .tray-body-sm {
-    @apply h-[14rem] overflow-y-auto pr-1;
+    @apply h-auto w-full object-cover;
   }
 
   .qty-badge {
-    @apply absolute top-1 left-1 z-10 rounded-full bg-brand
-      px-2 py-0.5 text-[11px] font-bold text-white shadow-md shadow-black/40;
-  }
-
-  .pill-btn-main {
-    @apply rounded-full px-2.5 py-1 text-[11px] font-bold text-white
-      shadow-md shadow-black/40 transition-all duration-150
-      bg-brand
-      hover:-translate-y-0.5 hover:bg-brand-hi hover:shadow-lg hover:shadow-brand/40;
-  }
-  .pill-btn-extra {
-    @apply rounded-full px-2.5 py-1 text-[11px] font-bold text-neutral-900
-      shadow-md shadow-black/40 transition-all duration-150
-      bg-neutral-100
-      hover:-translate-y-0.5 hover:bg-white hover:shadow-lg hover:shadow-white/20;
+    @apply absolute bottom-1.5 left-1.5 z-10 rounded-md bg-black/75 px-1.5 py-0.5 font-mono text-[11px] font-semibold
+      text-white ring-1 ring-white/15 backdrop-blur-sm;
   }
 
   .deck-card {
-    @apply relative flex flex-col overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900
-      shadow-sm shadow-black/30 transition-all duration-300 ease-out
-      hover:-translate-y-1 hover:shadow-xl hover:shadow-brand/25 hover:border-brand/70;
+    @apply relative flex flex-col overflow-hidden rounded-2xl border border-line bg-surface
+      transition-colors duration-200 hover:border-line-strong hover:bg-surface-2;
   }
   .deck-card-art {
-    @apply relative aspect-[3/4] w-full overflow-hidden bg-neutral-950;
+    @apply relative aspect-[4/5] w-full overflow-hidden bg-neutral-950;
   }
   .deck-card-art-img {
-    @apply h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105;
+    @apply h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03];
   }
   .deck-card-scrim {
-    @apply pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent;
+    @apply pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent;
   }
   .deck-card-chip {
-    @apply rounded-full bg-black/60 backdrop-blur-sm border border-white/10
-      px-2 py-0.5 text-[11px] font-medium text-neutral-100 shadow-sm;
+    @apply rounded-md bg-black/65 px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-neutral-100 ring-1 ring-white/10 backdrop-blur-sm;
   }
   .deck-card-body {
-    @apply flex flex-1 flex-col gap-3 p-4;
+    @apply flex flex-1 flex-col gap-2 p-3.5;
   }
   .deck-card-owner {
-    @apply mt-auto flex items-center gap-2 pt-3 border-t border-neutral-800/70;
+    @apply mt-auto flex items-center gap-2;
   }
   .deck-avatar {
-    @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-dk
-      text-[11px] font-bold text-white;
-  }
-
-  .zoom-btn {
-    @apply absolute bottom-1.5 right-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full
-      bg-white/95 text-neutral-700 shadow-md opacity-0 scale-90
-      transition-all duration-200
-      hover:bg-brand hover:text-white
-      group-hover:opacity-100 group-hover:scale-100;
+    @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-dk font-mono text-[10px] font-semibold text-white;
   }
 
   .footer-heading {
-    @apply font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-brand-hi mb-4;
+    @apply eyebrow mb-3;
   }
   .footer-link {
-    @apply text-sm text-neutral-400 hover:text-white transition-colors;
+    @apply text-sm text-neutral-400 transition-colors hover:text-white;
   }
 
   .legal-content h2 {
-    @apply text-lg font-semibold text-white mt-10 mb-3 first:mt-0;
+    @apply mb-3 mt-10 text-lg font-semibold text-white first:mt-0;
   }
   .legal-content h3 {
-    @apply text-base font-medium text-neutral-200 mt-6 mb-2;
+    @apply mb-2 mt-6 text-base font-medium text-neutral-200;
   }
   .legal-content p {
-    @apply mb-4 text-neutral-400 leading-relaxed;
+    @apply mb-4 leading-relaxed text-neutral-400;
   }
   .legal-content ul {
-    @apply list-disc list-outside pl-5 mb-4 space-y-1.5 text-neutral-400 marker:text-brand-hi;
+    @apply mb-4 list-outside list-disc space-y-1.5 pl-5 text-neutral-400 marker:text-neutral-600;
   }
   .legal-content a {
-    @apply text-brand-hi hover:underline font-medium;
+    @apply font-medium text-brand-hi underline-offset-4 hover:underline;
   }
   .legal-content strong {
-    @apply text-neutral-200 font-medium;
+    @apply font-medium text-neutral-200;
   }
   .legal-content blockquote {
-    @apply border-l-2 border-brand pl-4 my-6 text-neutral-200 italic;
+    @apply my-6 border-l-2 border-brand pl-4 text-neutral-200;
   }
 }

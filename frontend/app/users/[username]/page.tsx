@@ -31,11 +31,11 @@ export default function ProfilePage() {
   return (
     <>
       <PageBanner
-        tag="010101_PROFILE"
+        tag="Profile"
         title={username}
-        subtitle="Public decks"
+        subtitle="Public decks across every game."
         avatar={
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-2xl font-extrabold text-white shadow-lg shadow-brand/30 sm:h-16 sm:w-16">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-dk font-mono text-xl font-semibold text-white ring-1 ring-white/10 sm:h-14 sm:w-14">
             {username.slice(0, 1).toUpperCase()}
           </span>
         }
@@ -49,7 +49,7 @@ export default function ProfilePage() {
         <CopyLinkButton />
       </PageBanner>
 
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 pb-16 sm:px-6">
+      <div className="container-page py-10 pb-20">
         {decks.length === 0 ? <p className="text-sm text-neutral-400">No public decks yet.</p> : <DeckGrid decks={decks} />}
       </div>
     </>

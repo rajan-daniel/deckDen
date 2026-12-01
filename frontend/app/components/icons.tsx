@@ -5,12 +5,6 @@ const PATHS = {
       <path d="M15 15l5.5 5.5" />
     </>
   ),
-  zoom: (
-    <>
-      <circle cx="10.5" cy="10.5" r="6" />
-      <path d="M15 15l5.5 5.5M10.5 8v5M8 10.5h5" />
-    </>
-  ),
   lock: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />
@@ -59,7 +53,6 @@ const PATHS = {
   x: <path d="M6 6l12 12M18 6L6 18" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" />,
-  chevron: <path d="M6 9l6 6 6-6" />,
 };
 
 export type IconName = keyof typeof PATHS;

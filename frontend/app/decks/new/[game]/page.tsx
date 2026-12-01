@@ -35,7 +35,7 @@ function NewDeckForm() {
         token,
         body: { name, game: game?.name, play_style: playStyle || null, description, is_public: isPublic },
       });
-      router.push(`/decks/${deck.id}`);
+      router.push(`/decks/${deck.id}/build`);
     } catch (err) {
       setError(errorMessage(err, "Something went wrong."));
       setIsSaving(false);
