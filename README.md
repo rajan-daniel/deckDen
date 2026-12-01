@@ -1,56 +1,70 @@
+
 # 🃏 DeckDen
 
-DeckDen is a deck-tracking app built for trading card game players who don't just play one game. Every TCG has its own official app or community tool for tracking decks — one for Yu-Gi-Oh!, another for Pokémon, another for whatever else you're into — but none of them are built around the *player*. They're built around the game. DeckDen flips that: one account, one public profile, and every deck you've built across every game you play, all in one clean, fast place, instead of juggling a different siloed app per game.
+Source code for [DeckDen](https://deck-den.vercel.app/), a web application for trading card game players to build, track, and share decklists across multiple trading card games in one platform.
 
----
+> "Yo, check my UA deck on DeckDen" — that's the whole idea. One link, one username, players' whole collection of decks across every game they play.
 
-## ✨ Technologies
-
-* TypeScript
-* Next.js
-* React
-* Tailwind CSS
-* Python
-* FastAPI
-* PostgreSQL
-* SQLAlchemy
-* Docker
-* Resend (transactional email)
-* WebAuthn / passkeys (py_webauthn, @simplewebauthn/browser)
-* Model Context Protocol (MCP) SDK, zod
-* Render
-* Vercel
-* pytest
-
----
+DeckDen is built on a Next.js and React frontend styled with Tailwind CSS and hosted on Vercel, with a Python FastAPI backend and PostgreSQL database hosted on Render.
 
 ## 🚀 Features
 
-* 🎴 Build and save decklists across Yu-Gi-Oh! and Union Arena (Pokémon is temporarily paused while card lookups are too slow on the free-tier backend — existing decks are untouched, and it's a one-line switch in `frontend/lib/games.ts` to bring it back)
-* 🔍 Live card search pulled straight from each game's real card database
-* 🌐 Public profiles that show everything a player builds across every game, not just one
-* 🔒 Public or private visibility, set per deck
-* 🏷️ Optional play style tags (Competitive, Meta, Casual, Fun, Beginner, Advanced, Budget, Test)
+* 🎴 Build and save decklists across Yu-Gi-Oh! and Union Arena
 * 🔐 Secure authentication — hashed passwords, JWT sessions
-* ✉️ Self-service password reset via email
 * 🔑 Passkeys (WebAuthn) — sign in with your device's fingerprint, face, or PIN alongside password login, and add or remove passkeys from your account page
 * 🤖 AI assistant access tokens — create a read-only token on your account page to let an AI assistant read your decks, and disconnect it any time
-* 🗑️ Self-service account deletion, with data actually cleaned up behind it
-* 🔎 Click-to-zoom card focus view, sized consistently across games
-* 📱 Fully responsive, consistent dark-themed design system
-* 📄 Real legal pages — About, Contact, Privacy Policy, Terms of Service
 
 ---
 
-## 📍 The Process
+## 🔌 Logical Topology
+```mermaid
+flowchart LR
+  subgraph device["User device"]
+    browser["Web browser<br/>React client, JWT in localStorage"]
+    claude["Claude Desktop<br/>MCP client + LLM"]
+    mcp["DeckDen MCP server<br/>Node, TypeScript<br/>list_my_decks, get_deck"]
+    claude <-->|"stdio, JSON-RPC"| mcp
+  end
 
-DeckDen started as a way to solve a problem I kept running into as a multi-game player myself, and grew from a basic deck CRUD app into a full account system with password recovery, self-service account deletion, and a proper design system — and gained passkey sign-in, built as an addition to password login rather than a replacement. The latest work is letting AI assistants read a player's decks: read-only access tokens, and an MCP server built on top of them.
+  subgraph vercel["Vercel"]
+    next["Next.js frontend"]
+  end
 
-Rather than summarizing the process after the fact, the timeline below walks through how it actually came together — kept as short, in-the-moment notes rather than a polished retrospective, so the real decisions, bugs, and milestones stay visible instead of getting smoothed over.
+  subgraph render["Render"]
+    api["FastAPI backend<br/>auth, decks, passkeys,<br/>assistant tokens, card search"]
+    db[("PostgreSQL")]
+    job["Union Arena import job<br/>manual, run in the API container"]
+    api <-->|"SQL"| db
+    job -->|"upsert cards"| db
+  end
 
----
+  subgraph external["Third parties"]
+    ygo["YGOPRODeck API"]
+    resend["Resend email"]
+    ua["unionarena-tcg.com"]
+  end
 
-## 🛠️ Development Timeline
+  browser -->|"load app"| next
+  browser -->|"REST + session JWT"| api
+  browser -->|"Yu-Gi-Oh! card search"| ygo
+  browser -->|"card images"| ygo
+  browser -->|"card images, hotlinked"| ua
+  mcp -->|"GET /me/decks, /me/decks/{id}<br/>Bearer dd_pat_ token"| api
+  api -->|"password reset emails"| resend
+  job -->|"scrape card list"| ua
+
+  classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
+  classDef data fill:#fef3c7,stroke:#d97706,color:#111
+  classDef ext fill:#e5e7eb,stroke:#6b7280,color:#111
+  class claude,mcp ai
+  class db data
+  class ygo, resend,ua ext
+```
+
+<details>
+  <summary>
+   🛠️ Development Timeline
+  </summary>
 
 ### 📅 7/27/2026
 
@@ -252,60 +266,16 @@ Rather than summarizing the process after the fact, the timeline below walks thr
 
 ---
 
-## 🎯 Final Outcome
+### 📅 11/30/2026
 
-The result is a full-stack, multi-game deck tracker with real authentication, self-service password reset and account deletion, live card search across three different data sources, and a consistent, responsive design system — built around the idea that a player's identity should live in one place, not get split across a different app per game.
+* Collapsed the codebase down to what I can explain myself. Building with AI made it fast to add a lot at once, and too much had piled up that I couldn't walk through, so I cut it back to the core features.
+* Went from about 13,100 lines of code to about 4,800. The backend went from 3,237 lines to 1,227, the frontend from 7,956 to 3,434, and the MCP server from 1,947 to 119.
+* Removed every comment and docstring.
+* Split the backend into small routers, one per feature: auth, users, decks, card search, passkeys and access tokens.
+* Kept passkey sign-in, password reset and AI assistant access. Dropped the home page showpieces and most of the visual effects, but kept the same look.
+* Cut the tests from 384 to 14. The backend has 14 pytest tests (4 for auth, 6 for decks, 4 for cards), down from 111. The frontend's 116 Vitest tests and the MCP server's 157 tests are gone, and CI now runs lint, typecheck and build for those two instead.
 
-What started as a basic deck CRUD app grew into a complete account system with real security considerations — hashed passwords, single-use reset tokens, passkey sign-in with single-use challenges, cascading deletes, environment-scoped CORS — while staying focused on the one thing it's actually for: tracking what you play, across every game, under one name.
-
----
-
-## 🚧 Work in Progress
-
-**In progress**
-
-* **Passkeys on the live site** — the feature is code-complete and tested, but the WebAuthn relying-party id and expected origin are read from environment variables that default to `localhost`. They need to be set to the real domain on the host, and then one real registration and sign-in needs to be verified end to end on the live site. Worth noting for later: passkeys are bound to that domain, so the final domain should be settled before real users start registering them.
-
-* **MCP server** — v1 is built: two read-only tools, `list_my_decks` and `get_deck`, served over stdio, and checked in the MCP Inspector against my local backend with a throwaway token that I disconnected afterwards. What's left for the MCP work is the card tools, which wait on importing card effect text (ticket #30), and rate limiting, which is in the follow-ups below.
-
-**Known follow-ups from the passkey work** (noted along the way and deliberately not bundled into those PRs)
-
-* Sweep expired, unused passkey challenges. They're single-use and short-lived, but abandoned prompts leave rows behind.
-* Store each passkey's transport hints so browsers show the right device prompt instead of a generic one.
-* Config hardening: fail loudly when `DATABASE_URL` is missing instead of falling back to a hardcoded default, document every environment variable in an `.env.example`, and publish the local Postgres port on `localhost` only.
-* `fetchCurrentUser` swallows failures, so a sign-in can resolve without a session being established. It's left as is for now to keep the passkey refactor behavior-neutral.
-* A browser-level end-to-end test using a virtual authenticator, to automate the one path the unit tests deliberately don't cover.
-* Backfill tests for public profile listing and Union Arena search.
-
-**Known follow-ups from the access-token work**
-
-* Pokémon is still paused. The backend and database have since moved to paid Render plans, so measure live search latency before switching it back on.
-* Mention access tokens in the Privacy Policy.
-* Rate limit the endpoints that access tokens can reach. The backend has none yet, so an assistant stuck in a loop could send it a lot of requests.
-
----
-
-## ⚙️ Upcoming Project Features
-
-* Rate limiting on auth endpoints
-* MCP card tools and deck building, for meta analysis and building decks. The first MCP server only reads decks. Card questions need card effect text imported first, since DeckDen only stores each card's code, name and image, and building decks would need tokens that can write, which today's deliberately can't
-* Semantic card search (pgvector) for finding cards that function alike
-* Observability — error tracking and product analytics
-* A scheduled job for the Union Arena card import instead of a manual script
-* Open Graph previews for shareable profile links
-* Dedicated mobile pass
-
----
-
-## 📦 Use Cases
-
-DeckDen can be used for:
-
-* Tracking every deck you own across multiple TCGs in one place
-* Sharing a single profile link at locals instead of a separate account per game
-* Browsing the community for deck ideas before a tournament
-* Keeping a public or private record of what you've built over time
-* Showing off a collection across games on one profile
+</details>
 
 ---
 
@@ -316,10 +286,6 @@ https://github.com/user-attachments/assets/5f4183e6-fe31-44fa-85c5-409be35bed2b
 View the live project here:
 
 https://deck-den.vercel.app
-
-GitHub Repository:
-
-https://github.com/rajan-daniel/deckDen
 
 ---
 
