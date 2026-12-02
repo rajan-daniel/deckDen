@@ -1,4 +1,3 @@
-
 # 🃏 DeckDen
 
 Source code for [DeckDen](https://deck-den.vercel.app/), a web application for trading card game players to build, track, and share decklists across multiple trading card games in one platform.
