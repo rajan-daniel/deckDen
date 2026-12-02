@@ -28,8 +28,9 @@ function AccountSettings() {
   }
 
   return (
-    <div className="mx-auto mt-16 w-full max-w-xl px-4 pb-16">
-      <h1 className="mb-1 text-2xl font-semibold">Account</h1>
+    <div className="mx-auto w-full max-w-2xl px-5 py-12 pb-20 sm:px-8">
+      <p className="eyebrow">Settings</p>
+      <h1 className="mt-3 mb-1 font-display-xl text-4xl text-white">Account</h1>
       <p className="mb-8 text-sm text-neutral-400">
         Signed in as <span className="text-neutral-200">{user?.username}</span> ({user?.email})
       </p>

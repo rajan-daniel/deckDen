@@ -3,24 +3,25 @@ type Props = {
   title: string;
   subtitle?: string;
   avatar?: React.ReactNode;
+  actions?: React.ReactNode;
   children?: React.ReactNode;
 };
 
-export function PageBanner({ tag, title, subtitle, avatar, children }: Props) {
+export function PageBanner({ tag, title, subtitle, avatar, actions, children }: Props) {
   return (
-    <section className="relative isolate overflow-hidden border-b border-neutral-800 bg-[#0e0e12]">
-      <div className="brush-bg absolute -right-[14%] -top-[70%] -z-10 aspect-[1280/880] w-[72%] rotate-[6deg] opacity-80" />
-      <div className="halftone absolute right-0 top-0 -z-10 h-full w-[42rem] opacity-20" />
-      <div className="absolute inset-0 -z-10 bg-background/45" />
-
-      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="mono-tag">{tag}</p>
-        <div className="mt-3 flex items-center gap-4">
-          {avatar}
-          <h1 className="font-display-xl text-4xl leading-[1.05] text-white sm:text-6xl">{title}</h1>
+    <section className="relative isolate overflow-hidden border-b border-line">
+      <div aria-hidden className="brush-bg absolute -right-[14%] -top-[70%] -z-10 aspect-[1280/880] w-[72%] rotate-[6deg] opacity-60" />
+      <div className="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-end sm:justify-between sm:py-14">
+        <div className="min-w-0">
+          <p className="eyebrow">{tag}</p>
+          <div className="mt-3 flex items-center gap-4">
+            {avatar}
+            <h1 className="font-display-xl text-[length:clamp(2rem,4.5vw,3.25rem)] leading-[1.02] text-white">{title}</h1>
+          </div>
+          {subtitle && <p className="mt-3 max-w-2xl text-base text-neutral-400 sm:text-lg">{subtitle}</p>}
+          {children && <div className="mt-5 flex flex-wrap items-center gap-1.5">{children}</div>}
         </div>
-        {subtitle && <p className="mt-4 max-w-2xl text-lg text-neutral-200">{subtitle}</p>}
-        {children && <div className="mt-6 flex flex-wrap items-center gap-3">{children}</div>}
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </section>
   );

@@ -64,7 +64,7 @@ function EditDeckForm() {
   return (
     <div className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="card-surface w-full max-w-md p-8">
-        <h1 className="mb-6 text-2xl font-semibold">Edit deck</h1>
+        <h1 className="mb-6 text-2xl font-semibold">Deck details</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <input
             type="text"

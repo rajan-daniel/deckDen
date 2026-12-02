@@ -32,49 +32,65 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm card-surface p-8">
-        <h1 className="text-2xl font-semibold mb-1">Create an account</h1>
-        <p className="text-sm text-neutral-400 mb-6">
-          Start building decks in seconds.
-        </p>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <input
-            type="text"
-            placeholder="Username"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            className="input-field"
-          />
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="input-field"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="input-field"
-          />
-          {error && <p className="text-red-400 text-sm">{error}</p>}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="btn-primary py-2.5 mt-1"
-          >
-            {isSubmitting ? "Creating account..." : "Sign up"}
+    <div className="flex flex-1 items-center justify-center px-5 py-16 sm:py-24">
+      <div className="w-full max-w-[22rem]">
+        <img src="/logo.svg" alt="" className="h-8 w-8" />
+        <h1 className="mt-6 text-2xl font-semibold text-white">Create an account</h1>
+        <p className="mt-1 text-sm text-neutral-400">Start building decks in seconds.</p>
+
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+          <div>
+            <label htmlFor="username" className="field-label">
+              Username
+            </label>
+            <input
+              id="username"
+              type="text"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              className="input-field"
+            />
+            <p className="mt-1.5 font-mono text-[11px] text-neutral-500">deck-den.vercel.app/users/{username || "you"}</p>
+          </div>
+          <div>
+            <label htmlFor="email" className="field-label">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="field-label">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="input-field"
+            />
+          </div>
+          {error && <p className="text-sm text-red-400">{error}</p>}
+          <button type="submit" disabled={isSubmitting} className="btn-primary mt-1 w-full">
+            {isSubmitting ? "Creating account..." : "Create account"}
           </button>
         </form>
-        <p className="text-sm text-neutral-400 mt-6 text-center">
+        <p className="mt-8 text-sm text-neutral-400">
           Already have an account?{" "}
-          <Link href="/login" className="text-brand-hi font-medium hover:underline">
+          <Link href="/login" className="font-medium text-white underline-offset-4 hover:underline">
             Log in
           </Link>
         </p>

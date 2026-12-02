@@ -16,8 +16,8 @@ export function CopyLinkButton({ label = "Copy profile link" }: { label?: string
   }
 
   return (
-    <button type="button" onClick={handleCopy} className="btn-secondary py-2 px-4">
-      <Icon name={copied ? "check" : "link"} className="h-4 w-4" />
+    <button type="button" onClick={handleCopy} className="btn-secondary btn-sm">
+      <Icon name={copied ? "check" : "link"} className="h-3.5 w-3.5" />
       {copied ? "Copied" : label}
     </button>
   );
