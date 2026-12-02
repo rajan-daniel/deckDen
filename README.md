@@ -275,6 +275,14 @@ flowchart LR
 * Kept passkey sign-in, password reset and AI assistant access. Dropped the home page showpieces and most of the visual effects, but kept the same look.
 * Cut the tests from 384 to 14. The backend has 14 pytest tests (4 for auth, 6 for decks, 4 for cards), down from 111. The frontend's 116 Vitest tests and the MCP server's 157 tests are gone, and CI now runs lint, typecheck and build for those two instead.
 
+---
+
+### 📅 12/2/2026
+
+* Redesigned the frontend with new fonts and a cleaner look, and kept the crimson brush streak. The home page is now a hero with tiles.
+* Rebuilt the deck page and added a deck builder, with each game's rules in their own files.
+* Split the code into small files and removed what nothing used anymore.
+
 </details>
 
 ---
