@@ -70,7 +70,7 @@ export function Footer() {
           <p className="max-w-3xl text-[11px] leading-relaxed text-neutral-600">
             &copy; {year} DeckDen. All card names and artwork belong to game publishers. ©2020 Studio Dice/SHUEISHA, TV
             TOKYO, KONAMI ©Konami Digital Entertainment © Pokémon. © 1995–2026 Nintendo/Creatures Inc./GAME FREAK inc. TM,
-            ® Nintendo, Creatures, GAME FREAK. ©BANDAI
+            ® Nintendo, Creatures, GAME FREAK. ©BANDAI @2021 TCGdex
           </p>
           <a
             href="https://github.com/rajan-daniel/deckDen"

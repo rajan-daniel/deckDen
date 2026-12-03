@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
-Game = Literal["Yu-Gi-Oh!", "Union Arena"]
+Game = Literal["Yu-Gi-Oh!", "Union Arena", "Pokemon"]
 
 PlayStyle = Literal["Competitive", "Meta", "Casual", "Fun", "Beginner", "Advanced", "Budget", "Test"]
 

@@ -9,6 +9,7 @@ import { ProtectedRoute } from "@/app/components/protected-route";
 const BLURB: Record<string, string> = {
   "Yu-Gi-Oh!": "Main and Extra deck, searched live from YGOPRODeck.",
   "Union Arena": "Searched from DeckDen's own card database.",
+  Pokemon: "Searched live from TCGdex.",
 };
 
 export default function PickGamePage() {

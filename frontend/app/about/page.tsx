@@ -90,7 +90,7 @@ export default function AboutPage() {
               {game.name === "Yu-Gi-Oh!" &&
                 " — search backed by the YGOPRODeck database, with separate Main and Extra deck sections."}
               {game.name === "Pokemon" &&
-                " — search backed by the Pokémon TCG API."}
+                " — search backed by TCGdex."}
               {game.name === "Union Arena" &&
                 " — search backed by DeckDen's own growing card database."}
             </li>

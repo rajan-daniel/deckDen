@@ -1,3 +1,4 @@
+import { pokemonRules } from "./pokemon";
 import type { GameRules } from "./types";
 import { unionArenaRules } from "./union-arena";
 import { yugiohRules } from "./yugioh";
@@ -7,6 +8,7 @@ export type { GameRules };
 const RULES: Record<string, GameRules> = {
   "Yu-Gi-Oh!": yugiohRules,
   "Union Arena": unionArenaRules,
+  Pokemon: pokemonRules,
 };
 
 const fallbackRules: GameRules = {
