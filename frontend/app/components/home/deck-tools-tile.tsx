@@ -11,7 +11,7 @@ export function DeckToolsTile() {
       <TileText
         eyebrow="01 · Deck tools"
         title="Search any card, build your list"
-        body="Live search for Yu-Gi-Oh! cards, with one-tap controls to add or remove copies."
+        body="Live search for Yu-Gi-Oh! and Pokémon cards, with one-tap controls to add or remove copies."
       />
       <div aria-hidden="true" className="mt-8 rounded-xl border border-line bg-background/60 p-3">
         <div className="flex h-9 items-center gap-2 rounded-lg border border-line-strong bg-white/[0.03] px-3">

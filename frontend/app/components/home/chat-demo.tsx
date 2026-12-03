@@ -2,8 +2,8 @@ import { Icon } from "../icons";
 
 const QUESTION = "Which decks do I have in DeckDen?";
 const ANSWER =
-  "You have two Yu-Gi-Oh! decks. Dark Magician Control has 40 cards and Blue-Eyes Beatdown has 43. Want the card list for either?";
-const FOLLOW_UPS = ["Dark Magician Control", "Blue-Eyes Beatdown"];
+  "You have two decks. Dark Magician Control is a Yu-Gi-Oh! deck with 40 cards. Charizard Rush is a Pokémon deck with 60 cards. Want the card list for either?";
+const FOLLOW_UPS = ["Dark Magician Control", "Charizard Rush"];
 
 export function ChatDemo() {
   return (

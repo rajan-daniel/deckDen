@@ -8,7 +8,7 @@ DeckDen is built on a Next.js and React frontend styled with Tailwind CSS and ho
 
 ## 🚀 Features
 
-* 🎴 Build and save Yu-Gi-Oh! decklists (Union Arena is paused for now)
+* 🎴 Build and save Yu-Gi-Oh! and Pokémon decklists (Union Arena is paused for now)
 * 🔐 Secure authentication — hashed passwords, JWT sessions
 * 🔑 Passkeys (WebAuthn) — sign in with your device's fingerprint, face, or PIN alongside password login, and add or remove passkeys from your account page
 * 🤖 AI assistant access tokens — create a read-only token on your account page to let an AI assistant read your decks, and disconnect it any time
@@ -40,6 +40,7 @@ flowchart LR
   subgraph external["Third parties"]
     ygo["YGOPRODeck API<br/>Yu-Gi-Oh! card search"]
     ygoimg["YGOPRODeck images<br/>card art"]
+    tcgdex["TCGdex API<br/>Pokémon card search and art"]
     resend["Resend<br/>email"]
   end
 
@@ -47,6 +48,7 @@ flowchart LR
   browser -->|"REST + session JWT"| api
   browser -->|"card search"| ygo
   browser -->|"card images"| ygoimg
+  browser -->|"card search and images"| tcgdex
   mcp -->|"GET /me/decks, /me/decks/{id}<br/>Bearer dd_pat_ token"| api
   api -->|"password reset emails"| resend
 
@@ -55,7 +57,7 @@ flowchart LR
   classDef ext fill:#e5e7eb,stroke:#6b7280,color:#111
   class claude,mcp ai
   class db data
-  class ygo,ygoimg,resend ext
+  class ygo,ygoimg,tcgdex,resend ext
 ```
 
 <details>

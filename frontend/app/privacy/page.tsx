@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           database — {" "}
           <a href="https://db.ygoprodeck.com" target="_blank" rel="noopener noreferrer">YGOPRODeck</a>
           {" "}for Yu-Gi-Oh! and{" "}
-          <a href="https://pokemontcg.io" target="_blank" rel="noopener noreferrer">the Pokémon TCG API</a>
+          <a href="https://tcgdex.dev" target="_blank" rel="noopener noreferrer">TCGdex</a>
           {" "}for Pokémon. DeckDen's own servers don't see or log those
           searches.
         </p>

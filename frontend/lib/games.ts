@@ -16,6 +16,14 @@ export const GAMES: Game[] = [
     logo: "/gameLogos/yugioh.png",
     cardAspect: "59 / 86",
   },
+  {
+    name: "Pokemon",
+    slug: "pokemon",
+    color: "bg-gradient-to-br from-amber-400 to-orange-600",
+    dot: "bg-yellow-400",
+    logo: "/gameLogos/pokemon.svg",
+    cardAspect: "63 / 88",
+  },
 ];
 
 export function getGameByName(name: string) {
