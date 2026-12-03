@@ -54,7 +54,7 @@ export default function AboutPage() {
           to one username.
         </p>
         <blockquote>
-          "Yo, check my UA deck on DeckDen" — that's the whole idea. One
+          "Yo, check my Pokemon deck on DeckDen" — that's the whole idea. One
           link, one username, your whole collection of decks across every
           game you play.
         </blockquote>

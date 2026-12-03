@@ -3,7 +3,7 @@ import { Tile, TileText } from "./tile";
 
 const GAME_STATUS = [
   { name: "Yu-Gi-Oh!", logo: "/gameLogos/yugioh.png", status: "Live", live: true },
-  { name: "Union Arena", logo: "/gameLogos/unionArena.png", status: "Live", live: true },
+  { name: "Union Arena", logo: "/gameLogos/unionArena.png", status: "Paused", live: false },
   { name: "Pokémon", logo: null, status: "Returning", live: false },
 ];
 

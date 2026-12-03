@@ -3,7 +3,7 @@ import { DeckPreview } from "./deck-preview";
 import { HeroCtas } from "./hero-ctas";
 
 const HIGHLIGHTS = [
-  ["games live", "02"],
+  ["games live", "01"],
   ["sign-in", "passkeys"],
   ["ai access", "read-only"],
 ];
@@ -34,7 +34,7 @@ export function Hero() {
             every game<span className="text-brand-hi">.</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-neutral-400">
-            Build, share and browse decklists across Yu-Gi-Oh!, Union Arena and more. One account, one public profile,
+            Build, share and browse Yu-Gi-Oh! decklists, with more games on the way. One account, one public profile,
             every game you play.
           </p>
           <HeroCtas />

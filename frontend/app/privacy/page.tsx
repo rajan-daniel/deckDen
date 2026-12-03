@@ -45,8 +45,7 @@ export default function PrivacyPage() {
           {" "}for Yu-Gi-Oh! and{" "}
           <a href="https://pokemontcg.io" target="_blank" rel="noopener noreferrer">the Pokémon TCG API</a>
           {" "}for Pokémon. DeckDen's own servers don't see or log those
-          searches. Union Arena card search is handled by DeckDen's own
-          database instead.
+          searches.
         </p>
 
         <h2>Public vs. private decks</h2>

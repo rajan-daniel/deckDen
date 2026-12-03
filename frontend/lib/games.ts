@@ -16,14 +16,6 @@ export const GAMES: Game[] = [
     logo: "/gameLogos/yugioh.png",
     cardAspect: "59 / 86",
   },
-  {
-    name: "Union Arena",
-    slug: "union-arena",
-    color: "bg-gradient-to-br from-sky-500 to-blue-700",
-    dot: "bg-sky-500",
-    logo: "/gameLogos/unionArena.png",
-    cardAspect: "63 / 88",
-  },
 ];
 
 export function getGameByName(name: string) {
