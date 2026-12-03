@@ -14,13 +14,13 @@ There are two tools. Neither takes anything but the arguments listed here.
 Both return compact JSON as plain text. Each deck in the list has:
 
 ```json
-{"id":7,"name":"Bleach Aggro","game":"Union Arena","format":"Standard","play_style":"Aggro","description":"Fast rush deck","is_public":false,"card_count":50}
+{"id":7,"name":"Dark Magician Control","game":"Yu-Gi-Oh!","format":"Standard","play_style":"Control","description":"Spellcaster control deck","is_public":false,"card_count":40}
 ```
 
 `get_deck` returns the same fields except `card_count`, plus a `cards` array:
 
 ```json
-{"card_name":"Uryu Ishida","external_card_id":"UE01ST/BLC-1-034","quantity":4,"category":"Character","notes":"Main attacker"}
+{"card_name":"Dark Magician","external_card_id":"46986414","quantity":3,"category":"Main Deck","notes":"Main attacker"}
 ```
 
 Fields that you left empty on a deck (`format`, `play_style`, `description`, and a card's `external_card_id`, `category` and `notes`) come back as `null`.
