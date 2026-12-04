@@ -155,7 +155,7 @@ flowchart LR
 
 ## 🌐 Live Preview
 
-https://github.com/user-attachments/assets/5f4183e6-fe31-44fa-85c5-409be35bed2b
+https://github.com/user-attachments/assets/b4f19066-4739-4ad3-8759-7cb776933f84
 
 View the live project here:
 
