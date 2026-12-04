@@ -1,7 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { largeImage } from "@/lib/card-apis";
 import { cardAspect } from "@/lib/games";
 import type { DeckCard } from "@/lib/use-deck";
+import { CardFocusModal } from "../../card-focus-modal";
 import { CardImage } from "../../card-image";
 
 export type PreviewCard = {
@@ -21,17 +22,22 @@ export function deckCardPreview(card: DeckCard, types: Record<string, string>): 
 }
 
 export function CardPreview({ card, game, children }: { card: PreviewCard | null; game: string; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
   return (
     <div className="card-surface overflow-hidden">
+      <CardFocusModal card={open && card ? { name: card.name, imageUrl: card.imageUrl, game } : null} onClose={() => setOpen(false)} />
       <div className="p-3">
         {card ? (
-          <CardImage
-            key={card.externalId ?? card.name}
-            src={largeImage(card.imageUrl)}
-            alt={card.name}
-            aspect={cardAspect(game)}
-            className="rounded-lg ring-1 ring-line"
-          />
+          <button type="button" onClick={() => setOpen(true)} className="block w-full cursor-zoom-in">
+            <CardImage
+              key={card.externalId ?? card.name}
+              src={largeImage(card.imageUrl)}
+              alt={card.name}
+              aspect={cardAspect(game)}
+              className="rounded-lg ring-1 ring-line"
+            />
+          </button>
         ) : (
           <div
             className="flex items-center justify-center rounded-lg border border-dashed border-line-strong p-6 text-center text-[13px] text-neutral-500"

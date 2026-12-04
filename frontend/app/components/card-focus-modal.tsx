@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { largeImage } from "@/lib/card-apis";
 import { cardAspect } from "@/lib/games";
 import { CardImage } from "./card-image";
 import { Icon } from "./icons";
@@ -45,7 +46,7 @@ export function CardFocusModal({ card, onClose }: Props) {
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900 p-2.5 shadow-2xl shadow-black/60">
           <CardImage
             key={card.imageUrl}
-            src={card.imageUrl}
+            src={largeImage(card.imageUrl)}
             alt={card.name}
             aspect={cardAspect(card.game)}
             className="h-[70vh] max-w-[85vw] rounded-lg"
