@@ -29,9 +29,9 @@ export function Hero() {
             <Icon name="arrow" className="h-3 w-3" strokeWidth={2.5} />
           </a>
           <h1 className="mt-6 font-display-xl text-[length:clamp(2.75rem,6.4vw,5.25rem)] leading-[0.95] text-white">
-            Every deck,
+            One deck tracker,
             <br />
-            every game<span className="text-brand-hi">.</span>
+            multiple games<span className="text-brand-hi">.</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-neutral-400">
             Build, share and browse Yu-Gi-Oh! and Pokémon decklists, with more games on the way. One account, one public profile,
