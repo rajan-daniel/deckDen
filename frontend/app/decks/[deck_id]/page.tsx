@@ -71,7 +71,7 @@ export default function DeckPage() {
             ))}
           </div>
 
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-20">
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-20 lg:z-50">
             <CardPreview game={deck.game} card={shown && deckCardPreview(shown, types)}>
               {shown && <p className="mt-2 font-mono text-[11px] text-neutral-400">{shown.quantity} in this deck</p>}
             </CardPreview>
